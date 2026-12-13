@@ -1,0 +1,25 @@
+---
+import InvitationSection from "@/components/sections/InvitationSection.astro";
+import { resolveActions } from "@/lib/section-action";
+import type { PageSection } from "@/lib/section-schema";
+
+// Resolves the buttons' links (site.json links, pages, paths) to plain ones, which is all
+// InvitationSection takes. A button whose site.json link is empty is left out; with none left,
+// the section is too. Its heading level comes from the renderer.
+type Props = Extract<PageSection, { type: "invitation" }>;
+
+const { type, actions, headingLevel, ...section } = Astro.props;
+if (type !== "invitation")
+	throw new Error(`InvitationEntry got a ${type} section.`);
+const links = await resolveActions(actions);
+---
+
+{
+	links.length > 0 && (
+		<InvitationSection
+			{...section}
+			actions={links}
+			headingLevel={headingLevel ?? 2}
+		/>
+	)
+}

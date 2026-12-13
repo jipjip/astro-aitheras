@@ -1,0 +1,93 @@
+---
+import { Icon } from "astro-icon/components";
+import { genericCopy } from "@/lib/copy";
+import { siteConfig } from "@/config/site";
+import type { ReviewCardProps } from "@/models/review-card";
+
+type Props = ReviewCardProps;
+
+const { review } = Astro.props;
+const {
+	reviewerName,
+	location,
+	quote,
+	rating,
+	date,
+	source,
+	context,
+	disclosure,
+} = review.data;
+const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
+const ratingSrText = `${rating} ${genericCopy.reviewCard.ratingOutOfLabel}`;
+
+// The initials stand in for a photo: reviews mostly come from Google, without one to use.
+const initials = reviewerName
+	.split(/\s+/)
+	.filter((word) => /^\p{L}/u.test(word) && !/^and$/i.test(word))
+	.slice(0, 2)
+	.map((word) => word[0]!.toUpperCase())
+	.join("");
+const month = new Intl.DateTimeFormat(siteConfig.locale, {
+	month: "long",
+	year: "numeric",
+	timeZone: "UTC",
+}).format(date);
+
+// A known review site shows its mark beside its name.
+const sourceIcons: Record<string, string> = {
+	google: "ph:google-logo",
+	facebook: "ph:facebook-logo",
+};
+const sourceIcon = source ? sourceIcons[source.toLowerCase()] : undefined;
+---
+
+<!--
+	A review card: the initials, the name with the place and the month, the stars, the quote,
+	and the site it came from at the bottom.
+-->
+<figure class="flex h-full flex-col gap-5 rounded-card bg-surface p-7">
+	<figcaption class="flex items-center gap-4">
+		<span
+			aria-hidden="true"
+			class="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-deep font-semibold text-primary"
+		>
+			{initials}
+		</span>
+		<span class="flex flex-col">
+			<cite class="font-semibold not-italic">
+				{
+					location
+						? genericCopy.reviewCard.credit
+								.replace("{name}", reviewerName)
+								.replace("{location}", location)
+						: reviewerName
+				}
+			</cite>
+			<time
+				datetime={date.toISOString().slice(0, 10)}
+				class="text-sm text-muted"
+			>
+				{month}
+			</time>
+		</span>
+	</figcaption>
+	<div class="flex flex-col gap-3">
+		<p class="text-lg tracking-widest text-primary">
+			<span aria-hidden="true">{stars}</span>
+			<span class="sr-only">{ratingSrText}</span>
+		</p>
+		<blockquote class="text-lg">{quote}</blockquote>
+		{context && <p class="text-sm text-muted">{context}</p>}
+		{disclosure && <p class="text-sm text-muted">{disclosure}</p>}
+	</div>
+	{
+		source && (
+			<p class="mt-auto flex items-center gap-2 pt-2 text-sm font-semibold text-muted">
+				{sourceIcon && (
+					<Icon name={sourceIcon} aria-hidden="true" class="size-5" />
+				)}
+				{source}
+			</p>
+		)
+	}
+</figure>

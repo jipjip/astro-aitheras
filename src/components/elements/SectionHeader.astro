@@ -1,0 +1,36 @@
+---
+import Heading from "@/components/ui/Heading.astro";
+import Kicker from "@/components/elements/Kicker.astro";
+import type { SectionHeaderProps } from "@/models/section-header";
+
+type Props = SectionHeaderProps;
+
+const {
+	kicker,
+	heading,
+	level,
+	looksLike = 2,
+	centered = false,
+	class: className,
+} = Astro.props;
+---
+
+{
+	(kicker || heading || Astro.slots.has("default")) && (
+		<div
+			class:list={[
+				"flex flex-col gap-4",
+				centered && "items-center text-center",
+				className,
+			]}
+		>
+			{heading && (
+				<Heading level={level} looksLike={looksLike}>
+					{heading}
+				</Heading>
+			)}
+			<Kicker text={kicker} />
+			<slot />
+		</div>
+	)
+}

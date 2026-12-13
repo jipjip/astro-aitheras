@@ -1,0 +1,35 @@
+---
+import HighlightsSection from "@/components/sections/HighlightsSection.astro";
+import { getCollection } from "astro:content";
+import { serviceHref } from "@/lib/services";
+import { withTrailingSlash } from "@/lib/with-trailing-slash";
+import type { PageSection } from "@/lib/section-schema";
+
+// Turns each item's service (a file name in src/content/services) or path into a link, which is
+// all HighlightsSection takes. Its heading level comes from the renderer.
+type Props = Extract<PageSection, { type: "highlights" }>;
+
+const { type, items, headingLevel, ...section } = Astro.props;
+if (type !== "highlights")
+	throw new Error(`HighlightsEntry got a ${type} section.`);
+
+const services = await getCollection("services");
+const linked = items.map(({ service: serviceId, href, ...item }) => {
+	if (href) return { ...item, href: withTrailingSlash(href) };
+	if (!serviceId) return item;
+	const service = services.find((entry) => entry.id === serviceId);
+	if (!service) {
+		console.warn(
+			`[highlights] "${item.title}" links to "${serviceId}", but src/content/services has no ${serviceId}.md. It is shown without a link.`,
+		);
+		return item;
+	}
+	return { ...item, href: serviceHref(service) };
+});
+---
+
+<HighlightsSection
+	{...section}
+	items={linked}
+	headingLevel={headingLevel ?? 2}
+/>

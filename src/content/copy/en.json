@@ -1,0 +1,96 @@
+{
+  "$schema": "./copy.schema.json",
+  "skipLink": "Skip to main content",
+  "pageTitle": "{page} | {site}",
+  "callPrompt": "Questions? Call us.",
+  "hoursSeparator": "to",
+  "hoursClosedLabel": "Closed",
+  "hours24Label": "Open 24 hours",
+  "noticeLabel": "Notice",
+  "opensInNewTabLabel": "(opens in a new tab)",
+  "header": {
+    "navLabel": "Primary",
+    "mobileNavLabel": "Primary, mobile",
+    "openMenuLabel": "Open menu",
+    "closeMenuLabel": "Close menu",
+    "menuLabel": "Site menu",
+    "mainActionLabel": "Plan a first conversation"
+  },
+  "form": {
+    "requiredLabel": "(required)",
+    "invalidFieldMessage": "Please check this field.",
+    "honeypotLabel": "Leave this field blank"
+  },
+  "enquiryForm": {
+    "nameLabel": "Name",
+    "emailLabel": "Email",
+    "phoneLabel": "Phone number",
+    "forLabel": "Where would you like your lessons?",
+    "forOptions": ["On Zoom", "In Astoria", "Either is fine"],
+    "chooseLabel": "Choose one",
+    "topicLabel": "Which level sounds like you?",
+    "topicOptions": [
+      "Starting from zero",
+      "Holding a conversation",
+      "Feeling confident",
+      "Where language meets life",
+      "Sounding like yourself",
+      "Not sure yet"
+    ],
+    "messageLabel": "Anything you would like me to know? Why you want to learn Greek, what you tried before.",
+    "submitLabel": "Send",
+    "submittingLabel": "Sending...",
+    "successHeading": "Thank you",
+    "successMessage": "I have your message, and I will answer within a day, usually the same evening.",
+    "sendAnotherLabel": "Send another message",
+    "errorMessage": "Something went wrong sending that. Please email or call me instead.",
+    "phoneValidationHint": "Enter a valid phone number: digits, spaces, dashes, or parentheses, 7 to 20 characters."
+  },
+  "footer": {
+    "signOff": "Τα λέμε.",
+    "signOffLang": "el",
+    "signOffHandwriting": "talk soon",
+    "navLabel": "Footer"
+  },
+  "footerSocial": {
+    "facebookLabel": "Facebook",
+    "xLabel": "X",
+    "instagramLabel": "Instagram",
+    "pinterestLabel": "Pinterest",
+    "youtubeLabel": "YouTube"
+  },
+  "reviewCard": {
+    "ratingOutOfLabel": "out of 5",
+    "ratingReviewsLabel": "reviews",
+    "credit": "{name}, {location}"
+  },
+  "visit": {
+    "addressHeading": "Where",
+    "hoursHeading": "Hours",
+    "directionsLabel": "Get directions",
+    "callLabel": "Call me",
+    "emailLabel": "Email me"
+  },
+  "services": {
+    "backLabel": "All levels",
+    "bookLabel": "Plan a first conversation",
+    "catalogName": "Levels",
+    "previousLabel": "One level down",
+    "nextLabel": "One level up",
+    "stepsLabel": "Other levels"
+  },
+  "listLabels": {
+    "menuActions": "Contact"
+  },
+  "blog": {
+    "backLabel": "All notes",
+    "olderLabel": "An older note",
+    "newerLabel": "A newer note",
+    "stepsLabel": "More notes",
+    "allLabel": "All",
+    "filtersLabel": "Topics",
+    "tagsLabel": "Topics",
+    "tagTitle": "Notes on {tag}",
+    "emptyText": "No notes yet."
+  }
+}

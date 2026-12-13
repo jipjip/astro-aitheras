@@ -1,0 +1,54 @@
+---
+import Section from "@/components/sections/Section.astro";
+import Container from "@/components/layout/Container.astro";
+import Heading from "@/components/ui/Heading.astro";
+import Kicker from "@/components/elements/Kicker.astro";
+import type { PromisesProps } from "@/models/promises";
+
+type Props = Omit<PromisesProps, "type">;
+
+const {
+	heading,
+	text,
+	items,
+	headingLevel = 2,
+	kicker,
+	background = "default",
+	id,
+	itemStyle,
+} = Astro.props;
+
+const ItemTag = `h${Math.min(headingLevel + 1, 6)}` as "h3";
+---
+
+<Section background={background} id={id}>
+	<Container columns={1} class="gap-12">
+		<div class="flex flex-col gap-4">
+			<Heading level={headingLevel} looksLike={2}>{heading}</Heading>
+			<Kicker text={kicker} />
+			{text && <p class="max-w-prose text-lg">{text}</p>}
+		</div>
+		<ul
+			aria-label={heading}
+			class:list={[
+				"grid gap-8 sm:grid-cols-2",
+				items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4",
+			]}
+		>
+			{
+				items.map((item, index) => (
+					<li
+						data-reveal
+						style={itemStyle?.(index)}
+						class="flex flex-col gap-2 border-t-3 border-primary pt-5 transition delay-(--reveal-delay) duration-700 ease-out"
+					>
+						<ItemTag class="font-body text-lg font-semibold">
+							{item.title}
+						</ItemTag>
+						<p class="text-muted">{item.text}</p>
+					</li>
+				))
+			}
+		</ul>
+	</Container>
+</Section>

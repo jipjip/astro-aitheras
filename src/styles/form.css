@@ -1,0 +1,129 @@
+/* The enquiry form's fields: floating labels, the dropdown arrow, the valid and invalid states.
+   Imported by EnquiryForm.astro, so it ships only on pages with the form. */
+@reference "./global.css";
+
+.form-field {
+	display: block;
+}
+
+.form-input-wrap {
+	display: block;
+	position: relative;
+}
+
+.form-label {
+	position: absolute;
+	top: 50%;
+	left: 0.75rem;
+	translate: 0 -50%;
+	color: var(--color-muted);
+	transition:
+		top 150ms ease,
+		font-size 150ms ease;
+	pointer-events: none;
+}
+
+.form-input {
+	@apply block w-full rounded-lg border border-input-border px-3 pt-6 pb-2;
+}
+
+select.form-input {
+	appearance: none;
+}
+
+/* The empty first choice ("Choose one") reads as a hint until a real one is picked. */
+select.form-input:has(option[value=""]:checked) {
+	color: var(--color-muted);
+}
+
+select.form-input option {
+	color: var(--color-foreground);
+}
+
+.form-input-wrap:has(select.form-input)::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	right: 1rem;
+	width: 0.75rem;
+	height: 0.75rem;
+	translate: 0 -50%;
+	pointer-events: none;
+	background-color: var(--color-foreground);
+	opacity: 0.5;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7l5 5 5-5'/%3E%3C/svg%3E")
+		no-repeat center / contain;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7l5 5 5-5'/%3E%3C/svg%3E")
+		no-repeat center / contain;
+}
+
+.form-input-wrap:has(.form-input:focus) .form-label,
+.form-input-wrap:has(.form-input:not(:placeholder-shown)) .form-label,
+.form-input-wrap:has(select.form-input) .form-label,
+.form-input-wrap:has(input[type="date"].form-input) .form-label {
+	top: 0.9rem;
+	font-size: 0.75rem;
+}
+
+.form-required {
+	margin-left: 0.25rem;
+	font-size: 0.7rem;
+	font-weight: 400;
+}
+
+.form-required.error {
+	color: var(--color-error);
+}
+
+.form-required.error::before {
+	content: "⚠ ";
+}
+
+.form-input:user-invalid {
+	border-color: var(--color-error);
+	padding-right: 2.5rem;
+}
+
+.form-input:user-valid {
+	border-color: var(--color-success);
+	padding-right: 2.5rem;
+}
+
+select.form-input:user-invalid,
+select.form-input:user-valid {
+	padding-right: 3.5rem;
+}
+
+.form-input-wrap:has(.form-input:user-valid)::before,
+.form-input-wrap:has(.form-input:user-invalid)::before {
+	position: absolute;
+	top: 50%;
+	right: 1rem;
+	translate: 0 -50%;
+	font-weight: 600;
+	pointer-events: none;
+}
+
+.form-input-wrap:has(select.form-input:user-valid)::before,
+.form-input-wrap:has(select.form-input:user-invalid)::before {
+	right: 2.25rem;
+}
+
+.form-input-wrap:has(.form-input:user-valid)::before {
+	content: "✓";
+	color: var(--color-success);
+}
+
+.form-input-wrap:has(.form-input:user-invalid)::before {
+	content: "✕";
+	color: var(--color-error);
+}
+
+.form-field:has(.form-input:user-invalid)::after {
+	/* The text comes from src/content/copy/en.json, set by FormField.astro. */
+	content: attr(data-invalid-message);
+	display: block;
+	margin-top: 0.25rem;
+	font-size: 0.75rem;
+	color: var(--color-error);
+}

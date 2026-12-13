@@ -1,0 +1,259 @@
+---
+import Button from "@/components/ui/Button.astro";
+import NewTabNote from "@/components/ui/NewTabNote.astro";
+import { externalAttrs } from "@/lib/external-link";
+import { isCurrentNavLink } from "@/lib/is-current-nav-link";
+import type { HeaderProps } from "@/models/header";
+
+type Props = HeaderProps;
+
+const { name, nav, action, phone, menuLink, labels } = Astro.props;
+
+const pathname = Astro.url.pathname;
+const hasLogo = Astro.slots.has("logo");
+const logo = hasLogo ? await Astro.slots.render("logo") : "";
+---
+
+<!--
+	Sticky, on a blurred page colour. The nav and the button from lg up; below that a button opens
+	the menu, a <dialog> that slides down from the top. The theme styles .nav-link (tokens.md,
+	Type).
+-->
+<header
+	class="sticky top-0 z-30 border-b border-border bg-background/80 px-4 text-foreground backdrop-blur-md"
+>
+	<div
+		class="mx-auto flex w-full max-w-wide items-center justify-between gap-6 py-3"
+	>
+		<a
+			href="/"
+			class="header-name flex shrink-0 items-center gap-2.5 font-display text-2xl"
+		>
+			<Fragment set:html={logo} />
+			{name}
+		</a>
+
+		<nav class="hidden lg:block" aria-label={labels.nav}>
+			<ul class="flex items-center gap-7 text-[0.9375rem] font-medium">
+				{
+					nav.map((link) => (
+						<li>
+							<a
+								href={link.href}
+								aria-current={
+									isCurrentNavLink(link.href, pathname) ? "page" : undefined
+								}
+								class="nav-link"
+							>
+								{link.label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+
+		<div class="flex items-center gap-3">
+			{
+				action ? (
+					<div class="hidden lg:block">
+						<Button href={action.href} size="sm">
+							{action.label}
+						</Button>
+					</div>
+				) : (
+					phone && (
+						<div class="hidden lg:block">
+							<Button href={phone.href} size="sm">
+								<svg
+									viewBox="0 0 24 24"
+									class="size-4"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+								>
+									<path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2" />
+								</svg>
+								{phone.label}
+							</Button>
+						</div>
+					)
+				)
+			}
+			<button
+				type="button"
+				data-menu-open
+				class="p-2 lg:hidden"
+				aria-label={labels.openMenu}
+				aria-haspopup="dialog"
+			>
+				<span aria-hidden="true" class="text-xl leading-none">☰</span>
+			</button>
+		</div>
+	</div>
+</header>
+
+<dialog
+	data-menu
+	class="mobile-menu bg-background text-foreground backdrop:bg-foreground/40"
+	aria-label={labels.menu}
+>
+	<div class="flex items-center justify-between border-b border-border p-4">
+		<a
+			href="/"
+			class="header-name flex items-center gap-2.5 font-display text-2xl"
+		>
+			<Fragment set:html={logo} />
+			{name}
+		</a>
+		<button
+			type="button"
+			data-menu-close
+			class="p-2"
+			aria-label={labels.closeMenu}
+		>
+			<span aria-hidden="true" class="text-xl leading-none">✕</span>
+		</button>
+	</div>
+	<nav class="p-4" aria-label={labels.mobileNav}>
+		<ul class="flex flex-col gap-1 text-lg font-medium">
+			{
+				nav.map((link) => (
+					<li>
+						<a
+							href={link.href}
+							aria-current={
+								isCurrentNavLink(link.href, pathname) ? "page" : undefined
+							}
+							class="nav-link block py-2"
+						>
+							{link.label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</nav>
+	{
+		(action || phone || menuLink) && (
+			<ul
+				class="mt-auto flex flex-col gap-3 border-t border-border p-4"
+				aria-label={labels.menuActions}
+			>
+				{action && (
+					<li>
+						<Button href={action.href} class="w-full">
+							{action.label}
+						</Button>
+					</li>
+				)}
+				{phone && (
+					<li>
+						<Button href={phone.href} variant="ghost" class="w-full">
+							{labels.call}
+						</Button>
+					</li>
+				)}
+				{menuLink && (
+					<li class="mt-1 flex justify-center">
+						<a
+							href={menuLink.href}
+							{...externalAttrs(menuLink.href)}
+							class="nav-link inline-flex items-center justify-center gap-1.5 py-2 text-sm"
+						>
+							{menuLink.label}
+							<NewTabNote href={menuLink.href} />
+						</a>
+					</li>
+				)}
+			</ul>
+		)
+	}
+</dialog>
+
+<style>
+	:global(html.mobile-menu-open) {
+		overflow: hidden;
+	}
+
+	.mobile-menu {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		margin: 0;
+		width: auto;
+		max-width: none;
+		max-height: 100vh;
+		overflow-y: auto;
+		border: none;
+		padding: 0;
+		padding-bottom: env(safe-area-inset-bottom);
+		transform: translateY(-100%);
+		transition:
+			transform 300ms ease,
+			overlay 300ms allow-discrete,
+			display 300ms allow-discrete;
+	}
+
+	.mobile-menu[open] {
+		display: flex;
+		flex-direction: column;
+		transform: translateY(0);
+	}
+
+	@starting-style {
+		.mobile-menu[open] {
+			transform: translateY(-100%);
+		}
+	}
+
+	.mobile-menu::backdrop {
+		opacity: 0;
+		transition:
+			opacity 300ms ease,
+			overlay 300ms allow-discrete,
+			display 300ms allow-discrete;
+	}
+
+	.mobile-menu[open]::backdrop {
+		opacity: 1;
+	}
+
+	@starting-style {
+		.mobile-menu[open]::backdrop {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.mobile-menu,
+		.mobile-menu::backdrop {
+			transition-duration: 1ms;
+		}
+	}
+</style>
+
+<script>
+	const menu = document.querySelector<HTMLDialogElement>("[data-menu]");
+	const openButton = document.querySelector("[data-menu-open]");
+	const closeButton = document.querySelector("[data-menu-close]");
+
+	openButton?.addEventListener("click", () => {
+		menu?.showModal();
+		document.documentElement.classList.add("mobile-menu-open");
+	});
+
+	menu?.addEventListener("close", () => {
+		document.documentElement.classList.remove("mobile-menu-open");
+	});
+
+	closeButton?.addEventListener("click", () => menu?.close());
+
+	menu?.addEventListener("click", (event) => {
+		if (event.target === menu) menu.close();
+	});
+</script>

@@ -1,0 +1,119 @@
+---
+import Photo from "@/components/ui/Photo.astro";
+import Section from "@/components/sections/Section.astro";
+import Container from "@/components/layout/Container.astro";
+import Heading from "@/components/ui/Heading.astro";
+import Kicker from "@/components/elements/Kicker.astro";
+import Button from "@/components/ui/Button.astro";
+import type { StoryProps } from "@/models/story";
+
+type Props = Omit<StoryProps, "type">;
+
+const {
+	heading,
+	text,
+	image,
+	imageAlt,
+	imageSide = "left",
+	imageShape = "upright",
+	facts = [],
+	signature,
+	headingSize = "default",
+	overlapBelow = false,
+	action,
+	headingLevel = 2,
+	kicker,
+	background = "default",
+	id,
+} = Astro.props;
+
+if (image && !imageAlt) {
+	throw new Error(`story "${heading}": a photo needs imageAlt.`);
+}
+---
+
+<!--
+	With a photo: the photo beside the text, the photo a data-reveal target for a theme with an
+	in-view reveal. Without one: a single column at the wide width, so it lines up with a hero, the
+	heading kept short (13em, or 36rem when large) and the text at reading width.
+-->
+<Section
+	background={background}
+	id={id}
+	class={overlapBelow ? "lg:pb-20" : undefined}
+>
+	<Container
+		columns={image ? 2 : 1}
+		width={image ? "default" : "wide"}
+		class:list={["gap-10 py-8 lg:gap-16", image && "items-center"]}
+	>
+		{
+			image && (
+				<div
+					data-reveal
+					class:list={[
+						"transition duration-700 ease-out",
+						imageSide === "right" && "md:order-last",
+					]}
+				>
+					<Photo
+						src={image}
+						alt={imageAlt ?? ""}
+						widths={[480, 720, 960, 1200]}
+						sizes="(min-width: 75rem) 600px, (min-width: 48rem) 50vw, 100vw"
+						class:list={[
+							"h-auto w-full rounded-card object-cover",
+							imageShape === "wide" ? "aspect-3/2" : "aspect-4/5",
+						]}
+					/>
+				</div>
+			)
+		}
+		<div class="flex flex-col gap-5">
+			<Heading
+				level={headingLevel}
+				looksLike={2}
+				class:list={[
+					headingSize === "large" && "text-6xl lg:text-7xl",
+					!image &&
+						(headingSize === "large" ? "max-w-[36rem]" : "max-w-[13em]"),
+				]}
+			>
+				{heading}
+			</Heading>
+			<Kicker text={kicker} />
+			{
+				text.map((paragraph) => (
+					<p class:list={["text-lg", !image && "max-w-prose"]}>{paragraph}</p>
+				))
+			}
+			{
+				signature && (
+					<p class="story-signature origin-left -rotate-2 font-hand text-3xl">
+						{signature}
+					</p>
+				)
+			}
+			{
+				facts.length > 0 && (
+					<ul class="flex flex-col border-y border-border font-display tracking-wider uppercase sm:flex-row sm:flex-wrap">
+						{facts.map((fact) => (
+							<li class="border-border py-3 text-sm text-accent not-last:border-b sm:border-b-0 sm:px-5 sm:first:pl-0 sm:not-last:border-r">
+								{fact}
+							</li>
+						))}
+					</ul>
+				)
+			}
+			{
+				action && (
+					<div class="mt-2 flex flex-wrap gap-3">
+						<Button href={action.href} variant="ghost">
+							{action.label}
+						</Button>
+					</div>
+				)
+			}
+		</div>
+	</Container>
+</Section>

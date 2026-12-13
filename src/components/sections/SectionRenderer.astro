@@ -1,0 +1,43 @@
+---
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
+import type { SectionRendererProps } from "@/models/section-renderer";
+import {
+	headingFromElsewhere,
+	sectionRegistry,
+} from "@/components/sections/section-registry";
+
+type Props = SectionRendererProps;
+
+const { sections, Content, hasH1 = false } = Astro.props;
+
+// The first section with a heading gets h1, the rest get h2, unless headingLevel is set.
+// This keeps one h1 per page for scripts/check-headings.mjs.
+let firstHeadingAssigned = hasH1;
+
+const prepared = sections.map((section) => {
+	const heading = "heading" in section ? section.heading : undefined;
+
+	let headingLevel =
+		"headingLevel" in section ? section.headingLevel : undefined;
+	if (
+		!headingLevel &&
+		(heading || headingFromElsewhere.includes(section.type))
+	) {
+		headingLevel = firstHeadingAssigned ? 2 : 1;
+		firstHeadingAssigned = true;
+	}
+
+	return heading
+		? { ...section, heading, headingLevel }
+		: { ...section, headingLevel };
+});
+---
+
+{
+	prepared.map((section, index) => {
+		// Safe cast: the props were validated against sectionSchema, but TypeScript cannot
+		// match component and props across the union.
+		const Component = sectionRegistry[section.type] as AstroComponentFactory;
+		return <Component {...section} Content={Content} index={index} />;
+	})
+}

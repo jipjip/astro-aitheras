@@ -1,0 +1,63 @@
+---
+import { getCollection } from "astro:content";
+import FooterSignoff from "@/components/layout/FooterSignoff.astro";
+import { siteConfig } from "@/config/site";
+import { genericCopy } from "@/lib/copy";
+import { actionHref } from "@/lib/action-href";
+import { formatAddress } from "@/lib/format-address";
+import { telHref } from "@/lib/tel-href";
+import { withTrailingSlash } from "@/lib/with-trailing-slash";
+
+// The sign-off footer, filled from site.json, the legal pages and the copy file.
+const legalPages = (await getCollection("legal")).sort(
+	(a, b) => a.data.order - b.data.order,
+);
+const socialLabels = genericCopy.footerSocial;
+const social = (
+	[
+		["facebook", socialLabels.facebookLabel],
+		["x", socialLabels.xLabel],
+		["instagram", socialLabels.instagramLabel],
+		["pinterest", socialLabels.pinterestLabel],
+		["youtube", socialLabels.youtubeLabel],
+	] as const
+).flatMap(([network, label]) => {
+	const href = siteConfig.social[network];
+	return href ? [{ label, href }] : [];
+});
+const copy = genericCopy.footer;
+// The homepage is the name's link, so the row leaves it out.
+const nav = siteConfig.nav
+	.filter((link) => link.href !== "/")
+	.map((link) => ({ label: link.label, href: withTrailingSlash(link.href) }));
+---
+
+<FooterSignoff
+	signoff={copy.signOff}
+	signoffLang={copy.signOffLang || undefined}
+	handwriting={copy.signOffHandwriting || undefined}
+	name={siteConfig.name}
+	tagline={siteConfig.footerTagline}
+	contact={[
+		{ label: siteConfig.email, href: `mailto:${siteConfig.email}` },
+		{ label: siteConfig.phone, href: `tel:${telHref(siteConfig.phone)}` },
+	]}
+	address={formatAddress(siteConfig.address)}
+	nav={[
+		...nav,
+		...(siteConfig.footerLinks ?? []).map((link) => ({
+			label: link.label,
+			href: actionHref(link.href),
+		})),
+	]}
+	social={social}
+	legal={legalPages.map((page) => ({
+		label: page.data.title,
+		href: withTrailingSlash(`/${page.id}`),
+	}))}
+	notes={[
+		...(siteConfig.licence ? [siteConfig.licence] : []),
+		...(siteConfig.disclosures ?? []),
+	]}
+	labels={{ nav: copy.navLabel, opensInNewTab: genericCopy.opensInNewTabLabel }}
+/>

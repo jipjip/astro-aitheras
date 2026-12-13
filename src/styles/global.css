@@ -1,0 +1,467 @@
+/* Where the styling lives: colours in palette.css; what every page shares here, with the hover
+   fills of the buttons; shared movement in motion.css. Everything
+   else sits with its component: Tailwind classes in the markup, a scoped <style> block at the
+   bottom where classes would get unreadable, and its movement in src/styles/motion/. The
+   form's styles are in form.css.
+
+   Theme tokens. Maps the colours in palette.css to the names Tailwind uses. */
+
+@import "tailwindcss";
+@import "./palette.css";
+
+html {
+	scroll-behavior: smooth;
+	/* Keeps a focused element and an anchor target clear of the header, which comes back while
+	   the page scrolls up (WCAG 2.4.11). The header is 4rem high. */
+	scroll-padding-top: 5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}
+
+@theme inline {
+	--font-body: "Piazzolla", "Piazzolla Fallback", Georgia, serif;
+	--font-display:
+		"Commissioner", "Commissioner Fallback", system-ui, sans-serif;
+	/* Her handwriting: the English lines under Greek headings, and a note's meaning. */
+	--font-hand: "Mynerve", cursive;
+	--color-primary: var(--palette-pomegranate);
+	/* The main button's hover fill: the primary colour, a step darker. */
+	--color-primary-hover: var(--palette-pomegranate-700);
+	/* The ghost button's hover fill: a tint dark enough to show on pale bands. */
+	--color-ghost-hover: var(--palette-limestone-200);
+	/* A quiet band, for sections with background: deep. */
+	--color-primary-deep: var(--palette-wheat);
+	/* Her red pen: small highlights, such as the levels in a list. */
+	--color-accent: var(--palette-pomegranate);
+	--color-background: var(--palette-limestone-50);
+	--color-surface: var(--palette-limestone-25);
+	--color-border: var(--palette-limestone-300);
+	--color-input-border: var(--palette-stone-500);
+	--color-foreground: var(--palette-ink);
+	--color-muted: var(--palette-stone-600);
+	--color-error: var(--palette-red);
+	--color-success: var(--palette-green);
+	/* The dark blocks (the footer, the conversation, the contact box) and the text on them. */
+	--color-overlay: var(--palette-olive-black);
+	--color-on-overlay: var(--palette-limestone-25);
+	/* A highlight on the overlay. */
+	--color-overlay-accent: var(--palette-wheat);
+	/* The primary band (background: primary): pomegranate, with its own text and quiet text. */
+	--color-band: var(--palette-pomegranate);
+	--color-band-text: var(--palette-limestone-25);
+	--color-band-muted: var(--palette-pomegranate-100);
+	--color-primary-deep-band: var(--palette-pomegranate-700);
+	/* Corner radius of cards and buttons, and the space between sections. */
+	--radius-card: 0;
+	--spacing-section: 6rem;
+	/* Three widths for content: running text, most sections, and the sections a photo carries
+	   (with the header, footer and heroes). Backgrounds still run the full width. Here the
+	   sections keep to the same edges as the header, so content and wide are the same. */
+	--max-width-prose: 68ch;
+	--container-content: 88rem;
+	--container-wide: 88rem;
+}
+
+/* System font fallbacks sized to match the web fonts, so text does not jump when they load.
+   Measured with Capsize against Arial (Commissioner) and Times New Roman (Piazzolla). If you
+   change a font, measure these again. */
+@font-face {
+	font-family: "Commissioner Fallback";
+	src:
+		local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Roboto");
+	size-adjust: 101.05%;
+	ascent-override: 100.64%;
+	descent-override: 20.39%;
+	line-gap-override: 0%;
+}
+
+@font-face {
+	font-family: "Piazzolla Fallback";
+	src:
+		local("Times New Roman"), local("TimesNewRomanPSMT"),
+		local("Liberation Serif"), local("Noto Serif");
+	size-adjust: 109.54%;
+	ascent-override: 101.33%;
+	descent-override: 28.3%;
+	line-gap-override: 0%;
+}
+
+/* Commissioner (headings, by the Greek type designer Kostas Bartsokas) and Piazzolla (text, with
+   italics) are variable fonts: one file per subset holds every weight. Both set Greek, and are
+   licensed under the SIL Open Font License (see public/fonts/). A browser only downloads the
+   Latin Extended or Greek file for a page that uses its characters. */
+
+@font-face {
+	font-family: "Commissioner";
+	src: url("/fonts/commissioner-latin-wght-normal.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+		U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: "Commissioner";
+	src: url("/fonts/commissioner-latin-ext-wght-normal.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+		U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+		U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+	font-family: "Commissioner";
+	src: url("/fonts/commissioner-greek-wght-normal.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+@font-face {
+	font-family: "Piazzolla";
+	src: url("/fonts/piazzolla-latin-wght-normal.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+		U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: "Piazzolla";
+	src: url("/fonts/piazzolla-latin-ext-wght-normal.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+		U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+		U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+	font-family: "Piazzolla";
+	src: url("/fonts/piazzolla-greek-wght-normal.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+@font-face {
+	font-family: "Piazzolla";
+	src: url("/fonts/piazzolla-latin-wght-italic.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: italic;
+	font-display: swap;
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+		U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: "Piazzolla";
+	src: url("/fonts/piazzolla-latin-ext-wght-italic.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: italic;
+	font-display: swap;
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+		U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+		U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+	font-family: "Piazzolla";
+	src: url("/fonts/piazzolla-greek-wght-italic.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: italic;
+	font-display: swap;
+	unicode-range:
+		U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+/* Mynerve (her handwriting) has one weight, 400, and sets Greek too. */
+
+@font-face {
+	font-family: "Mynerve";
+	src: url("/fonts/mynerve-latin-400-normal.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+		U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: "Mynerve";
+	src: url("/fonts/mynerve-latin-ext-400-normal.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+		U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+		U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+	font-family: "Mynerve";
+	src: url("/fonts/mynerve-greek-400-normal.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	unicode-range:
+		U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+@layer base {
+	body {
+		@apply bg-background text-foreground;
+		font-family: var(--font-body);
+	}
+
+	/* One visible focus ring for everything a keyboard can reach: 2px in the text colour, which
+	   always contrasts with its own background, a little away from the element. A filled button
+	   takes its fill colour instead, since its text colour is the page's. Components that set
+	   their own ring (focus-visible: utilities) keep it. */
+	:where(
+		a,
+		button,
+		input,
+		select,
+		textarea,
+		summary,
+		[tabindex]
+	):focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 3px;
+	}
+
+	:where(.bg-primary):focus-visible {
+		outline-color: var(--color-primary);
+	}
+
+	:where(.bg-overlay-accent):focus-visible {
+		outline-color: var(--color-overlay-accent);
+	}
+
+	/* Photo.astro removes its <picture> from the layout. A visible <source> would add a gap. */
+	source {
+		display: none;
+	}
+
+	/* .as-h1 to .as-h4 give a heading the look of another level while it keeps its real level. */
+	h1,
+	.as-h1 {
+		@apply text-4xl sm:text-5xl lg:text-6xl;
+	}
+
+	h2,
+	.as-h2 {
+		@apply text-3xl lg:text-4xl;
+	}
+
+	h3,
+	.as-h3 {
+		@apply text-2xl lg:text-3xl;
+	}
+
+	h4,
+	.as-h4 {
+		@apply text-xl lg:text-2xl;
+	}
+
+	/* After the sizes, because a text-* size also sets a line height. */
+	:is(h1, h2, h3, h4, .as-h1, .as-h2, .as-h3, .as-h4) {
+		@apply font-extrabold tracking-tight text-balance;
+		font-family: var(--font-display);
+		/* Commissioner has no italic: no faux slant for emphasis in a heading, and no faux bold
+		   past its weights. */
+		font-synthesis-weight: none;
+		font-synthesis-style: none;
+		line-height: 1.1;
+	}
+}
+
+/* The links in the header's nav and phone menu (Header.astro). */
+.nav-link {
+	text-underline-offset: 0.3em;
+	text-decoration-thickness: 1px;
+	transition: color 300ms ease-in-out;
+}
+
+.nav-link:hover,
+.nav-link:focus-visible {
+	color: var(--color-accent);
+	text-decoration-line: underline;
+}
+
+.nav-link[aria-current="page"] {
+	text-decoration-line: underline;
+	text-decoration-color: var(--color-accent);
+}
+
+/* The short line above a section heading. */
+.kicker {
+	@apply text-sm font-medium tracking-widest uppercase;
+	font-family: var(--font-display);
+}
+
+.text-note {
+	@apply text-sm text-muted;
+}
+
+.prose > * + * {
+	margin-top: 1.25rem;
+}
+
+.prose > h2 + *,
+.prose > h3 + * {
+	margin-top: 1rem;
+}
+
+.prose > h2,
+.prose > h3 {
+	margin-top: 2.75rem;
+}
+
+.prose a,
+.link-inline {
+	color: var(--color-primary);
+	text-decoration: underline;
+	text-decoration-color: var(--color-border);
+	text-underline-offset: 3px;
+	text-decoration-thickness: 1px;
+	transition:
+		color 300ms ease-in-out,
+		text-decoration-color 300ms ease-in-out;
+}
+
+.prose a:hover,
+.prose a:focus-visible,
+.link-inline:hover,
+.link-inline:focus-visible {
+	color: var(--color-accent);
+	text-decoration-color: var(--color-accent);
+}
+
+.prose ul {
+	@apply list-disc pl-6;
+}
+
+.prose ol {
+	@apply list-decimal pl-6;
+}
+
+.prose strong,
+.prose b {
+	font-weight: 600;
+}
+
+/* The name in the header is the logo: set like the headlines. */
+.header-name {
+	font-weight: 800;
+	letter-spacing: -0.01em;
+}
+
+.logo-mark svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+/* Button labels: Button.astro, the header and the phone bar use this class. */
+.button-label {
+	font-family: var(--font-body);
+	font-weight: 500;
+}
+
+/* Buttons: every button (a .button-label with the card corner) fills from left to right on
+   hover and keyboard focus. Light buttons fill with sand, olive buttons with a darker olive,
+   sand buttons with white, outlined buttons with sand. A button can set its own fill with
+   --button-fill, as the outlined call button on the dark phone menu does (a lighter olive, so
+   its light text stays readable). The heroes use the same two classes, so they follow too. With reduced motion the colour changes without the movement
+   (motion.css). */
+.button-label.rounded-card {
+	--button-fill: var(--color-overlay-accent);
+	background-image: linear-gradient(var(--button-fill), var(--button-fill));
+	background-repeat: no-repeat;
+	background-position: left;
+	background-size: 0% 100%;
+}
+
+.button-label.rounded-card:is(.bg-primary, [data-variant="primary"]) {
+	--button-fill: var(--color-primary-hover);
+}
+
+.button-label.rounded-card.bg-overlay-accent {
+	--button-fill: var(--color-on-overlay);
+}
+
+.button-label.rounded-card:is(:hover, :focus-visible):not(:disabled) {
+	background-size: 100% 100%;
+}
+
+/* Isolated links (a link on its own, such as "Call us" or "All services", marked .text-link
+   or underlined with Tailwind's underline): the underline drops a few pixels on hover. Links
+   inside components, such as a list of links, keep their own hover. */
+:is(a.text-link, a.underline) {
+	text-decoration-line: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 4px;
+}
+
+:is(a.text-link, a.underline):is(:hover, :focus-visible) {
+	text-decoration-thickness: 1px;
+	text-underline-offset: 8px;
+}
+
+/* The primary band (section background: primary). Inside it the roles are turned around, so
+   every component keeps working: band-text on the band, buttons in band-text with labels in the
+   band's colour, lines in band-text. */
+.band-primary {
+	--color-background: var(--color-band);
+	--color-surface: var(--color-band);
+	--color-foreground: var(--color-band-text);
+	--color-muted: var(--color-band-muted);
+	--color-border: color-mix(in oklab, var(--color-band-text) 35%, transparent);
+	--color-primary: var(--color-band-text);
+	--color-primary-hover: var(--palette-pomegranate-100);
+	--color-accent: var(--color-band-text);
+	--color-ghost-hover: var(--color-primary-deep-band);
+	/* Utilities read the palette directly (@theme inline), so the palette is turned around too.
+	   The band colours above were fixed on :root, so they do not change with it. */
+	--palette-ink: var(--color-band-text);
+	--palette-ink-700: var(--palette-pomegranate-100);
+	--palette-stone-600: var(--color-band-muted);
+	--palette-limestone-50: var(--color-band);
+	--palette-limestone-25: var(--color-band);
+	--palette-limestone-300: color-mix(
+		in oklab,
+		var(--color-band-text) 35%,
+		transparent
+	);
+	--palette-pomegranate: var(--color-band-text);
+	--palette-limestone-200: var(--color-primary-deep-band);
+	background-color: var(--color-band);
+	color: var(--color-band-text);
+}

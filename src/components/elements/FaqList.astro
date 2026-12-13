@@ -1,0 +1,88 @@
+---
+import { Icon } from "astro-icon/components";
+import type { FaqListProps } from "@/models/faq-list";
+import { headingTag } from "@/lib/heading-tag";
+
+type Props = FaqListProps;
+
+const { items, questionLevel } = Astro.props;
+const QuestionTag = headingTag(questionLevel);
+---
+
+<div class="flex flex-col border-t border-border">
+	{
+		items.map((item) => (
+			<details class="animated group border-b border-border" open={item.open}>
+				<summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
+					<QuestionTag class="font-body text-lg font-semibold tracking-normal normal-case">
+						{item.question}
+					</QuestionTag>
+					{/* The plus in a ring; the plus turns into a cross when open. */}
+					<span
+						aria-hidden="true"
+						class="flex size-9 shrink-0 items-center justify-center rounded-full border border-current text-accent"
+					>
+						<Icon
+							name="ph:plus"
+							class="size-4 transition-transform duration-300 group-open:rotate-45"
+						/>
+					</span>
+				</summary>
+				<div
+					data-details-content
+					class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-in-out motion-reduce:transition-none group-open:grid-rows-[1fr] starting:grid-rows-[0fr]"
+				>
+					<div class="overflow-hidden">
+						<div class="prose pb-6 text-muted" set:html={item.answer} />
+					</div>
+				</div>
+			</details>
+		))
+	}
+</div>
+
+<script>
+	const prefersReducedMotion = window.matchMedia(
+		"(prefers-reduced-motion: reduce)",
+	).matches;
+
+	if (!prefersReducedMotion) {
+		document
+			.querySelectorAll<HTMLDetailsElement>("details.animated")
+			.forEach((details) => {
+				const content = details.querySelector<HTMLElement>(
+					"[data-details-content]",
+				);
+				const summary = details.querySelector("summary");
+				if (!content || !summary) return;
+
+				let isClosing = false;
+
+				summary.addEventListener("click", (e) => {
+					if (details.open && !isClosing) {
+						e.preventDefault();
+						isClosing = true;
+
+						content.style.gridTemplateRows = "0fr";
+						const close = () => {
+							if (!isClosing) return;
+							details.open = false;
+							isClosing = false;
+						};
+						content.addEventListener("transitionend", close, { once: true });
+						// Closes anyway if no transition runs, so the item cannot get stuck open.
+						const duration =
+							parseFloat(getComputedStyle(content).transitionDuration) * 1000;
+						window.setTimeout(close, duration + 100);
+					} else if (details.open && isClosing) {
+						e.preventDefault();
+					} else if (!details.open) {
+						// Cleared rather than set to 1fr, so group-open:grid-rows-[1fr] drives it.
+						content.style.gridTemplateRows = "";
+						// Forces a style flush. Without it, Chrome can skip the opening transition.
+						void content.offsetHeight;
+					}
+				});
+			});
+	}
+</script>

@@ -1,0 +1,19 @@
+---
+import type { SectionProps } from "@/models/section";
+import { sectionBackgroundClasses } from "@/lib/section-background";
+
+type Props = SectionProps;
+
+const { background = "default", id, class: className } = Astro.props;
+---
+
+<section
+	id={id}
+	class:list={[
+		"px-4 py-12 md:px-8",
+		sectionBackgroundClasses[background],
+		className,
+	]}
+>
+	<slot />
+</section>

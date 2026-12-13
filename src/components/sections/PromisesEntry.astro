@@ -1,0 +1,18 @@
+---
+import PromisesSection from "@/components/sections/PromisesSection.astro";
+import { revealDelay } from "@/lib/reveal-delay";
+import type { PageSection } from "@/lib/section-schema";
+
+// Gives the promises the theme's staggered reveal. Its heading level comes from the renderer.
+type Props = Extract<PageSection, { type: "promises" }>;
+
+const { type, headingLevel, ...section } = Astro.props;
+if (type !== "promises")
+	throw new Error(`PromisesEntry got a ${type} section.`);
+---
+
+<PromisesSection
+	{...section}
+	headingLevel={headingLevel ?? 2}
+	itemStyle={revealDelay}
+/>

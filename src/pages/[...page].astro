@@ -1,0 +1,65 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection, render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import SectionRenderer from "@/components/sections/SectionRenderer.astro";
+import { checks } from "@/lib/checks";
+import { routeConfig } from "@/config/route";
+import { conflictingRoute, reservedRoutes } from "@/lib/page-route-conflict";
+import type { ContentPageProps } from "@/models/content-page";
+
+export const getStaticPaths: GetStaticPaths = async () => {
+	// getStaticPaths is extracted from the component module, so this cannot be hoisted above it.
+	const legal = await getCollection("legal");
+	const reserved = reservedRoutes(
+		Object.keys(import.meta.glob("./**/*.{astro,ts}")),
+		{
+			"[legal]": legal.map((entry) => entry.id),
+			"[services]": [routeConfig.paths.services],
+			"[blog]": [routeConfig.paths.blog],
+		},
+	);
+	// Only pages with sections are built here. Pages without sections have their own file in
+	// src/pages. A page named after a renamable route (routeConfig.paths) is built by that route.
+	const routePages = Object.keys(routeConfig.paths);
+	const pages = (await getCollection("pages")).filter(
+		(page) => page.data.sections.length > 0 && !routePages.includes(page.id),
+	);
+	const { severity, exceptions } = checks.routes;
+
+	return pages.map((page) => {
+		// A rest parameter carries the path without its slashes, and undefined for the root.
+		const path = page.id === "home" ? "" : page.id;
+		const conflict = conflictingRoute(path, reserved);
+
+		if (conflict && severity !== "off") {
+			const accepted = exceptions.find((exception) => exception.path === path);
+			const message = `src/content/pages/${page.id}.md builds /${path}, which src/pages/${conflict.file} already builds. The content page would not be rendered.`;
+
+			if (accepted) {
+				console.log(`  accepted: ${message}\n            ${accepted.reason}`);
+			} else if (severity === "warn") {
+				console.log(`Route check reported: ${message}`);
+			} else {
+				throw new Error(message);
+			}
+		}
+
+		return { params: { page: path || undefined }, props: { page } };
+	});
+};
+
+type Props = ContentPageProps;
+
+const { page } = Astro.props;
+const { title, metaTitle, metaDescription, noindex, sections } = page.data;
+const { Content } = await render(page);
+---
+
+<Layout
+	title={metaTitle ?? title}
+	description={metaDescription}
+	noindex={noindex}
+>
+	<SectionRenderer sections={sections} Content={Content} />
+</Layout>

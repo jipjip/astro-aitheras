@@ -1,0 +1,142 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import HeroHeadlineSection from "@/components/sections/HeroHeadlineSection.astro";
+import Section from "@/components/sections/Section.astro";
+import Container from "@/components/layout/Container.astro";
+import NeighbourLinks from "@/components/elements/NeighbourLinks.astro";
+import { routeConfig } from "@/config/route";
+import { siteConfig } from "@/config/site";
+import { genericCopy } from "@/lib/copy";
+import { absoluteUrl } from "@/lib/absolute-url";
+import {
+	blogPath,
+	formatPostDate,
+	getPosts,
+	postHref,
+	tagHref,
+	type Post,
+} from "@/lib/blog";
+
+// One page per post: the header (the title large, its meaning in handwriting, the description),
+// the text, the post's topics, and links to the post before and after it.
+export const getStaticPaths = (async () => {
+	const posts = await getPosts();
+	return posts.map((post, index) => ({
+		params: { blog: routeConfig.paths.blog, post: post.id },
+		props: { post, newer: posts[index - 1], older: posts[index + 1] },
+	}));
+}) satisfies GetStaticPaths;
+
+interface Props {
+	post: Post;
+	newer?: Post;
+	older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
+const {
+	title,
+	titleLang,
+	meaning,
+	description,
+	publishDate,
+	dateModified,
+	tags,
+	photo,
+	metaTitle,
+} = post.data;
+const copy = genericCopy.blog;
+const { Content } = await render(post);
+const neighbour = (item: Post | undefined, direction: string) =>
+	item && {
+		direction,
+		title: item.data.title,
+		titleLang: item.data.titleLang,
+		href: postHref(item),
+	};
+
+// For search engines: the post as a BlogPosting.
+const schema = {
+	"@context": "https://schema.org",
+	"@type": "BlogPosting",
+	headline: meaning ? `${title}: ${meaning}` : title,
+	description,
+	datePublished: publishDate.toISOString(),
+	dateModified: (dateModified ?? publishDate).toISOString(),
+	author: { "@type": "Person", name: siteConfig.name },
+	url: absoluteUrl(postHref(post)),
+};
+---
+
+<Layout
+	title={metaTitle ?? (meaning ? `${title}: ${meaning}` : title)}
+	description={description}
+>
+	<script
+		type="application/ld+json"
+		is:inline
+		set:html={JSON.stringify(schema)}
+	/>
+	<!-- The title and its meaning are one heading for screen readers. -->
+	<HeroHeadlineSection
+		heading={title}
+		headingLang={titleLang}
+		accessibleHeading={meaning ? `${title}: ${meaning}` : undefined}
+		handwriting={meaning}
+		text={description}
+		actions={[]}
+		photo={photo}
+		size="compact"
+		headingLevel={1}
+	>
+		<p slot="above" class="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+			<a
+				href={blogPath()}
+				class="text-link inline-flex gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+			>
+				<span aria-hidden="true">←</span>
+				{copy.backLabel}
+			</a>
+			<time
+				datetime={publishDate.toISOString().slice(0, 10)}
+				class="text-sm text-muted"
+			>
+				{formatPostDate(publishDate)}
+			</time>
+		</p>
+	</HeroHeadlineSection>
+
+	<Section>
+		<Container columns={1}>
+			<div class="prose max-w-prose text-lg">
+				<Content />
+			</div>
+			{
+				tags.length > 0 && (
+					<nav aria-label={copy.tagsLabel} class="mt-10">
+						<ul class="flex flex-wrap gap-x-6 gap-y-2">
+							{tags.map((tag) => (
+								<li>
+									<a
+										href={tagHref(tag)}
+										class="font-display text-sm font-bold tracking-wider text-accent uppercase underline decoration-transparent underline-offset-4 hover:decoration-current focus-visible:decoration-current"
+									>
+										{tag}
+									</a>
+								</li>
+							))}
+						</ul>
+					</nav>
+				)
+			}
+		</Container>
+	</Section>
+
+	<NeighbourLinks
+		label={copy.stepsLabel}
+		previous={neighbour(older, copy.olderLabel)}
+		next={neighbour(newer, copy.newerLabel)}
+	/>
+</Layout>

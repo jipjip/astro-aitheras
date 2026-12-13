@@ -1,0 +1,128 @@
+---
+import Section from "@/components/sections/Section.astro";
+import Heading from "@/components/ui/Heading.astro";
+import type { PostListProps } from "@/models/post-list";
+
+type Props = PostListProps;
+
+const {
+	heading,
+	text,
+	items,
+	filters = [],
+	filtersLabel,
+	emptyText,
+	headingLevel = 2,
+	background = "default",
+	id,
+} = Astro.props;
+
+const ItemTag = `h${Math.min(headingLevel + 1, 6)}` as "h3";
+const labelled = items.some((item) => item.label || item.date);
+const linkClass =
+	"underline decoration-transparent decoration-1 underline-offset-4 transition-colors hover:decoration-current focus-visible:decoration-current";
+---
+
+<!--
+	The heading and the filter links above the list, the list at the full width. Each post: the
+	label and date in a column of their own from sm up (above the title on phones), the title in
+	the display font with its meaning in handwriting beside it, then the text. The whole title
+	is the link. The list is a data-reveal target and each item carries --item-index, for a theme
+	with an in-view reveal.
+-->
+<Section background={background} id={id}>
+	<div class="mx-auto grid w-full max-w-wide gap-10 py-10 lg:gap-12 lg:py-16">
+		<div class="flex max-w-3xl flex-col gap-5">
+			<Heading level={headingLevel} looksLike={2} class="lg:text-5xl">
+				{heading}
+			</Heading>
+			{text && <p class="max-w-prose text-lg">{text}</p>}
+			{
+				filters.length > 0 && (
+					<nav aria-label={filtersLabel ?? heading}>
+						<ul class="flex flex-wrap gap-x-6 gap-y-2">
+							{filters.map((filter) => (
+								<li>
+									<a
+										href={filter.href}
+										aria-current={filter.current ? "page" : undefined}
+										class:list={[
+											"font-display text-sm font-bold tracking-wider uppercase",
+											filter.current
+												? "text-accent underline decoration-2 underline-offset-8"
+												: ["text-muted hover:text-foreground", linkClass],
+										]}
+									>
+										{filter.label}
+									</a>
+								</li>
+							))}
+						</ul>
+					</nav>
+				)
+			}
+		</div>
+		{
+			items.length > 0 ? (
+				<ol
+					aria-label={heading}
+					class:list={[
+						"post-list border-b border-border",
+						labelled
+							? "flex flex-col sm:grid sm:grid-cols-[auto_1fr] sm:gap-x-10"
+							: "flex flex-col",
+					]}
+					data-reveal
+				>
+					{items.map((item, index) => (
+						<li
+							class:list={[
+								"border-t border-border py-7",
+								labelled &&
+									"flex flex-col gap-2 sm:col-span-2 sm:grid sm:grid-cols-subgrid sm:gap-x-10",
+							]}
+							style={`--item-index: ${index}`}
+						>
+							{labelled && (
+								<p class="flex gap-3 text-sm sm:min-w-36 sm:flex-col sm:gap-1 sm:pt-2">
+									{item.label && (
+										<span class="font-display font-bold tracking-wider text-accent uppercase">
+											{item.label}
+										</span>
+									)}
+									{item.date && (
+										<time datetime={item.date} class="text-muted">
+											{item.dateLabel ?? item.date}
+										</time>
+									)}
+								</p>
+							)}
+							<div class="flex flex-col gap-2">
+								<ItemTag class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+									<a
+										href={item.href}
+										lang={item.titleLang}
+										class:list={[
+											"font-display text-3xl font-extrabold lg:text-4xl",
+											linkClass,
+										]}
+									>
+										{item.title}
+									</a>
+									{item.meaning && (
+										<span class="font-hand text-xl text-accent lg:text-2xl">
+											{item.meaning}
+										</span>
+									)}
+								</ItemTag>
+								<p class="max-w-prose text-lg">{item.text}</p>
+							</div>
+						</li>
+					))}
+				</ol>
+			) : (
+				emptyText && <p class="text-lg text-muted">{emptyText}</p>
+			)
+		}
+	</div>
+</Section>

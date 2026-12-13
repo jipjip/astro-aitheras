@@ -1,0 +1,55 @@
+---
+import { siteConfig } from "@/config/site";
+import { genericCopy } from "@/lib/copy";
+import NewTabNote from "@/components/ui/NewTabNote.astro";
+import { actionHref } from "@/lib/action-href";
+import { withTrailingSlash } from "@/lib/with-trailing-slash";
+import { externalAttrs } from "@/lib/external-link";
+
+const { notice } = siteConfig;
+// The link is left out on the page it points to.
+const linkHref = notice?.link ? actionHref(notice.link.href) : undefined;
+const showLink =
+	notice?.link &&
+	linkHref !== withTrailingSlash(Astro.url.pathname) &&
+	linkHref !== Astro.url.pathname;
+const buildDay = new Date().toISOString().slice(0, 10);
+const expired = notice?.until !== undefined && notice.until < buildDay;
+
+// Runs as soon as the bar is parsed, so an expired notice never flashes on screen.
+// Uses the visitor's local date.
+const hideWhenExpired = `{
+	const notice = document.currentScript.parentElement;
+	const now = new Date();
+	const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+	if (today > notice.dataset.until) notice.hidden = true;
+}`;
+---
+
+{
+	notice && !expired && (
+		<aside
+			aria-label={genericCopy.noticeLabel}
+			data-until={notice.until}
+			class="border-b border-border bg-surface px-4 py-2.5 text-center text-sm"
+		>
+			<p>
+				{notice.text}
+				{showLink && notice.link && (
+					<>
+						{" "}
+						<a
+							href={linkHref}
+							{...externalAttrs(notice.link.href)}
+							class="link-inline whitespace-nowrap"
+						>
+							{notice.link.label}
+							<NewTabNote href={notice.link.href} />
+						</a>
+					</>
+				)}
+			</p>
+			{notice.until && <script is:inline set:html={hideWhenExpired} />}
+		</aside>
+	)
+}

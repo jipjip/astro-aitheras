@@ -1,0 +1,5 @@
+# Static build settings for Netlify, see README.md "Deployment". No adapter needed unless
+# you enable the Resend contact-form provider (see README.md "Contact form").
+[build]
+  command = "npm run build"
+  publish = "dist"

@@ -1,0 +1,74 @@
+{
+  "$schema": "./site.schema.json",
+  "name": "Eleni Aitheras",
+  "footerTagline": "Greek lessons on Zoom, and at my kitchen table in Astoria, Queens.",
+  "description": "Greek lessons that are conversations, with Eleni Aitheras in Astoria, Queens, and on Zoom: for beginners, heritage speakers who understand but do not answer, and anyone preparing for a Greek exam or citizenship.",
+  "url": "https://example.com",
+  "phone": "(718) 555-0142",
+  "email": "hello@example.com",
+  "nav": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Levels",
+      "href": "/levels"
+    },
+    {
+      "label": "Notes",
+      "href": "/notes"
+    },
+    {
+      "label": "About me",
+      "href": "/about"
+    },
+    {
+      "label": "Contact",
+      "href": "/contact"
+    }
+  ],
+  "footerLinks": [],
+  "address": {
+    "street": "",
+    "city": "Astoria",
+    "region": "NY",
+    "postalCode": "",
+    "country": "US",
+    "directions": "On Zoom, or at my kitchen table in Astoria. I send you the address when we plan your first lesson."
+  },
+  "hours": [
+    {
+      "name": "Lessons",
+      "times": [
+        {
+          "days": ["mon", "tue", "wed", "thu"],
+          "opens": "09:00",
+          "closes": "20:00"
+        },
+        {
+          "days": ["sat"],
+          "opens": "10:00",
+          "closes": "14:00"
+        }
+      ],
+      "note": "By appointment, on Zoom or in Astoria."
+    }
+  ],
+  "disclosures": [],
+  "rating": {
+    "value": 4.9,
+    "count": 23,
+    "url": "https://www.google.com/maps",
+    "reviewUrl": "https://www.google.com/maps"
+  },
+  "actions": {
+    "reserve": "/contact"
+  },
+  "social": {
+    "instagram": "https://instagram.com",
+    "youtube": "https://youtube.com"
+  },
+  "ogImage": "/og-image.jpg",
+  "ogImageAlt": "Eleni Aitheras laughing at her laptop during an online lesson, bookshelves and plants behind her."
+}

@@ -1,0 +1,14 @@
+---
+import type { HeadingProps } from "@/models/heading";
+
+type Props = HeadingProps;
+
+const { level, looksLike, class: className = "" } = Astro.props;
+
+const Tag = `h${level}` as const;
+const visualClass = looksLike && looksLike !== level ? `as-h${looksLike}` : "";
+---
+
+<Tag class:list={[visualClass, className]} data-split-heading>
+	<slot />
+</Tag>

@@ -1,0 +1,15 @@
+---
+import { genericCopy } from "@/lib/copy";
+import { isExternal } from "@/lib/external-link";
+import type { NewTabNoteProps } from "@/models/new-tab-note";
+
+type Props = NewTabNoteProps;
+
+const { href } = Astro.props;
+---
+
+{
+	isExternal(href) && (
+		<span class="sr-only"> {genericCopy.opensInNewTabLabel}</span>
+	)
+}

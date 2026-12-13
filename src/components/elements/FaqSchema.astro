@@ -1,0 +1,27 @@
+---
+import type { FaqSchemaProps } from "@/models/faq-schema";
+import { stripHtml } from "@/lib/strip-html";
+
+type Props = FaqSchemaProps;
+
+const { items } = Astro.props;
+
+const schema = {
+	"@context": "https://schema.org",
+	"@type": "FAQPage",
+	mainEntity: items.map((item) => ({
+		"@type": "Question",
+		name: item.question,
+		acceptedAnswer: {
+			"@type": "Answer",
+			text: stripHtml(item.answer),
+		},
+	})),
+};
+---
+
+<script
+	type="application/ld+json"
+	set:html={JSON.stringify(schema)}
+	is:inline
+/>

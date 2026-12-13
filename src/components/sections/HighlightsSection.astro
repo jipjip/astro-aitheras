@@ -1,0 +1,126 @@
+---
+import Section from "@/components/sections/Section.astro";
+import Heading from "@/components/ui/Heading.astro";
+import Kicker from "@/components/elements/Kicker.astro";
+import type { HighlightsProps } from "@/models/highlights";
+
+type Props = Omit<HighlightsProps, "type">;
+
+const {
+	heading,
+	quote,
+	text,
+	layout = "beside",
+	items,
+	headingLevel = 2,
+	kicker,
+	background = "default",
+	id,
+} = Astro.props;
+
+const ItemTag = `h${Math.min(headingLevel + 1, 6)}` as "h3";
+const labelled = items.every((item) => item.label);
+const stacked = layout === "stacked";
+---
+
+<!--
+	The heading beside the list from lg up, above it below that; with layout stacked always above
+	it, the list at the full width with larger titles, and the edges in line with the other
+	sections. The list is an ol, so screen
+	readers hear the count; the large numbers are its visible form and are hidden from them. A
+	label in place of a number is read out: it says something the title does not. The labels
+	share one column, as wide as the longest, from sm up; on phones each stands above its title.
+	Hooks for a theme with an in-view reveal: the list is a data-reveal target and each item
+	carries --item-index.
+-->
+<Section background={background} id={id}>
+	<div
+		class:list={[
+			"mx-auto grid w-full max-w-wide items-start gap-10 py-10 lg:py-16",
+			stacked ? "lg:gap-12" : "md:px-10 lg:grid-cols-2 lg:gap-14",
+		]}
+	>
+		<div class:list={["flex flex-col gap-5", stacked && "max-w-3xl"]}>
+			<Heading level={headingLevel} looksLike={2} class="lg:text-5xl">
+				{heading}
+			</Heading>
+			<Kicker text={kicker} />
+			{
+				quote && (
+					<p class="highlights-quote text-2xl text-pretty italic lg:text-3xl">
+						{quote}
+					</p>
+				)
+			}
+			{text && <p class="max-w-prose text-lg">{text}</p>}
+		</div>
+		<ol
+			aria-label={heading}
+			class:list={[
+				"highlights-list border-b border-border",
+				labelled
+					? "flex flex-col sm:grid sm:grid-cols-[auto_1fr] sm:gap-x-8"
+					: "flex flex-col",
+			]}
+			data-reveal
+		>
+			{
+				items.map((item, index) => (
+					<li
+						class:list={[
+							"border-t border-border",
+							stacked ? "py-7" : "py-5",
+							labelled
+								? "flex flex-col gap-2 sm:col-span-2 sm:grid sm:grid-cols-subgrid sm:gap-x-8"
+								: "grid grid-cols-[3.5rem_1fr] gap-4 sm:grid-cols-[4.5rem_1fr]",
+						]}
+						style={`--item-index: ${index}`}
+					>
+						{labelled ? (
+							<span
+								class:list={[
+									"font-display leading-none whitespace-nowrap text-accent",
+									stacked
+										? "text-2xl font-extrabold sm:min-w-36 sm:text-3xl"
+										: "text-2xl sm:text-3xl",
+								]}
+							>
+								{item.label}
+							</span>
+						) : (
+							<span
+								class="font-display text-3xl leading-none text-accent"
+								aria-hidden="true"
+							>
+								{String(index + 1).padStart(2, "0")}
+							</span>
+						)}
+						<div class:list={["flex flex-col", stacked ? "gap-2" : "gap-1"]}>
+							<ItemTag
+								class:list={[
+									stacked
+										? "font-display text-2xl font-extrabold lg:text-3xl"
+										: "font-body text-xl font-semibold",
+								]}
+							>
+								{item.href ? (
+									<a
+										href={item.href}
+										class="underline decoration-transparent decoration-1 underline-offset-4 transition-colors hover:decoration-current focus-visible:decoration-current"
+									>
+										{item.title}
+									</a>
+								) : (
+									item.title
+								)}
+							</ItemTag>
+							<p class:list={[stacked ? "max-w-prose text-lg" : "text-muted"]}>
+								{item.text}
+							</p>
+						</div>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</Section>

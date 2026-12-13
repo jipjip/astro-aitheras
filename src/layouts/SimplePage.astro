@@ -1,0 +1,39 @@
+---
+import { getEntry, render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Section from "@/components/sections/Section.astro";
+import Container from "@/components/layout/Container.astro";
+import Button from "@/components/ui/Button.astro";
+import CallPrompt from "@/components/elements/CallPrompt.astro";
+import type { SimplePageProps } from "@/models/simple-page";
+
+type Props = SimplePageProps;
+
+// A page without sections: a title, the markdown body and an optional home button.
+const { page: id, callPrompt = false } = Astro.props;
+
+const page = await getEntry("pages", id);
+if (!page) throw new Error(`Missing content entry: pages/${id}.md`);
+const { title, metaTitle, metaDescription, noindex, homeLinkLabel } = page.data;
+if (!title) throw new Error(`Missing title in pages/${id}.md`);
+const { Content } = await render(page);
+---
+
+<Layout
+	title={metaTitle ?? title}
+	description={metaDescription}
+	noindex={noindex}
+>
+	<Section background="default">
+		<Container columns={1}>
+			<div class="flex flex-col items-start gap-4">
+				<h1>{title}</h1>
+				<div class="prose">
+					<Content />
+				</div>
+				{homeLinkLabel && <Button href="/">{homeLinkLabel}</Button>}
+				{callPrompt && <CallPrompt />}
+			</div>
+		</Container>
+	</Section>
+</Layout>

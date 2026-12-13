@@ -1,0 +1,29 @@
+/* The site colours. Change them here only: components use the roles mapped in global.css.
+   Text needs a contrast of at least 4.5:1 against its background (3:1 for large text). */
+
+:root {
+	/* Light form controls and scrollbars from first paint. The page is light; the pomegranate
+	   and olive-black bands are sections, not a second colour scheme. */
+	color-scheme: light;
+
+	/* Olive black: text and buttons. */
+	--palette-ink: #232319;
+	/* The same olive black for the dark blocks (overlay), which keep it inside the bands. */
+	--palette-olive-black: #232319;
+	--palette-stone-600: #57534a;
+	--palette-stone-500: #7f7a6b;
+	--palette-stone-300: #c9c3b5;
+	/* Pomegranate: her red pen, and the band her story is told on. */
+	--palette-pomegranate: #9e2b3e;
+	--palette-pomegranate-700: #7d2131;
+	--palette-pomegranate-100: #f0d9dd;
+	/* Cretan limestone: the page. */
+	--palette-limestone-25: #f4f2ed;
+	--palette-limestone-50: #e9e6de;
+	--palette-limestone-200: #dad5c8;
+	--palette-limestone-300: #cfc9bc;
+	/* Wheat: the quiet band. */
+	--palette-wheat: #e8d9b8;
+	--palette-red: #b42318;
+	--palette-green: #3b6a27;
+}

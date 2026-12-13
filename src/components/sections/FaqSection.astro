@@ -1,0 +1,40 @@
+---
+import Section from "@/components/sections/Section.astro";
+import Container from "@/components/layout/Container.astro";
+import Heading from "@/components/ui/Heading.astro";
+import FaqList from "@/components/elements/FaqList.astro";
+import FaqSchema from "@/components/elements/FaqSchema.astro";
+import type { PageSection } from "@/lib/section-schema";
+import { childHeadingLevel } from "@/lib/heading-tag";
+
+type Props = Extract<PageSection, { type: "faq" }>;
+
+const {
+	heading,
+	text,
+	items,
+	headingLevel = 2,
+	kicker,
+	background = "default",
+	id,
+} = Astro.props;
+---
+
+<Section background={background} id={id}>
+	<Container columns={2} class="gap-10 py-8 md:grid-cols-[2fr_3fr] lg:gap-16">
+		<div class="flex flex-col gap-5 md:sticky md:top-28 md:self-start">
+			<Heading level={headingLevel} looksLike={2}>{heading}</Heading>
+			{/* The kicker as a small pill above the heading, such as "FAQ". */}
+			{
+				kicker && (
+					<p class="order-first self-start rounded-full bg-primary-deep px-3.5 py-1 text-sm font-semibold text-primary">
+						{kicker}
+					</p>
+				)
+			}
+			{text && <p class="text-lg">{text}</p>}
+		</div>
+		<FaqList items={items} questionLevel={childHeadingLevel(headingLevel)} />
+	</Container>
+</Section>
+<FaqSchema items={items} />

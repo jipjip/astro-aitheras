@@ -1,0 +1,20 @@
+---
+import HeroHeadlineSection from "@/components/sections/HeroHeadlineSection.astro";
+import { resolveActions } from "@/lib/section-action";
+import type { PageSection } from "@/lib/section-schema";
+
+// Resolves the hero's links (site.json links, pages, paths) to plain links, which is all
+// HeroHeadlineSection takes. Its heading level comes from the renderer.
+type Props = Extract<PageSection, { type: "hero-headline" }>;
+
+const { type, actions, headingLevel, ...section } = Astro.props;
+if (type !== "hero-headline")
+	throw new Error(`HeroHeadlineEntry got a ${type} section.`);
+const links = await resolveActions(actions);
+---
+
+<HeroHeadlineSection
+	{...section}
+	actions={links}
+	headingLevel={headingLevel ?? 1}
+/>

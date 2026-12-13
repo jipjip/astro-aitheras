@@ -1,0 +1,19 @@
+---
+import type { LegalContentProps } from "@/models/legal-content";
+
+type Props = LegalContentProps;
+
+const { disclaimer } = Astro.props;
+---
+
+{
+	disclaimer && (
+		<div class="rounded border border-border bg-surface p-4 text-sm">
+			<p>{disclaimer}</p>
+		</div>
+	)
+}
+
+<div class="prose">
+	<slot />
+</div>

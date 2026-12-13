@@ -1,0 +1,34 @@
+---
+import Header from "@/components/layout/Header.astro";
+import Logo from "@/components/elements/Logo.astro";
+import { siteConfig } from "@/config/site";
+import { genericCopy } from "@/lib/copy";
+import { mainAction } from "@/lib/main-action";
+import { telHref } from "@/lib/tel-href";
+import { withTrailingSlash } from "@/lib/with-trailing-slash";
+
+// The header, filled from site.json and the copy file.
+const main = mainAction();
+const copy = genericCopy.header;
+---
+
+<Header
+	name={siteConfig.name}
+	nav={siteConfig.nav.map((link) => ({
+		label: link.label,
+		href: withTrailingSlash(link.href),
+	}))}
+	action={main && { label: copy.mainActionLabel, href: main.href }}
+	phone={{ label: siteConfig.phone, href: `tel:${telHref(siteConfig.phone)}` }}
+	labels={{
+		nav: copy.navLabel,
+		mobileNav: copy.mobileNavLabel,
+		menu: copy.menuLabel,
+		openMenu: copy.openMenuLabel,
+		closeMenu: copy.closeMenuLabel,
+		menuActions: genericCopy.listLabels.menuActions,
+		call: genericCopy.visit.callLabel,
+	}}
+>
+	<Logo slot="logo" class="h-8 w-8" />
+</Header>

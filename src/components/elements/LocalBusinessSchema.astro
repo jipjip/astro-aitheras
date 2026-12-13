@@ -1,0 +1,118 @@
+---
+import { getCollection } from "astro:content";
+import { siteConfig } from "@/config/site";
+import { genericCopy } from "@/lib/copy";
+import { telHref } from "@/lib/tel-href";
+import { absoluteUrl } from "@/lib/absolute-url";
+import { openingHoursSpecification } from "@/lib/hours";
+import { getServices, serviceHref } from "@/lib/services";
+
+// The same three a visitor sees: the newest.
+const schemaReviews = (await getCollection("reviews"))
+	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+	.slice(0, 3);
+// Every service, by its usual name where it has one, with its own page. Left out without services.
+const services = await getServices();
+const sameAs = Object.values(siteConfig.social).filter(Boolean);
+const businessType = siteConfig.businessType ?? "LocalBusiness";
+
+const address = {
+	"@type": "PostalAddress",
+	...(siteConfig.address.street && {
+		streetAddress: siteConfig.address.street,
+	}),
+	...(siteConfig.address.city && { addressLocality: siteConfig.address.city }),
+	...(siteConfig.address.region && {
+		addressRegion: siteConfig.address.region,
+	}),
+	...(siteConfig.address.postalCode && {
+		postalCode: siteConfig.address.postalCode,
+	}),
+	...(siteConfig.address.country && {
+		addressCountry: siteConfig.address.country,
+	}),
+};
+
+const schema = {
+	"@context": "https://schema.org",
+	"@type": businessType,
+	name: siteConfig.name,
+	slogan: siteConfig.footerTagline,
+	url: siteConfig.url,
+	image: absoluteUrl(siteConfig.ogImage),
+	...(siteConfig.phone && { telephone: telHref(siteConfig.phone) }),
+	...(siteConfig.email && { email: siteConfig.email }),
+	...(siteConfig.priceRange && { priceRange: siteConfig.priceRange }),
+	address,
+	...(siteConfig.geo && {
+		geo: {
+			"@type": "GeoCoordinates",
+			latitude: siteConfig.geo.latitude,
+			longitude: siteConfig.geo.longitude,
+		},
+	}),
+	...(siteConfig.hours &&
+		siteConfig.hours.length > 0 && {
+			openingHoursSpecification: openingHoursSpecification(siteConfig.hours),
+		}),
+	...(siteConfig.awards &&
+		siteConfig.awards.length > 0 && {
+			award: siteConfig.awards.map(
+				(award) => `${award.title}, ${award.by}, ${award.year}`,
+			),
+		}),
+	...(services.length > 0 && {
+		hasOfferCatalog: {
+			"@type": "OfferCatalog",
+			name: genericCopy.services.catalogName,
+			itemListElement: services.map((service) => ({
+				"@type": "Offer",
+				itemOffered: {
+					"@type": "Service",
+					name: service.data.serviceName ?? service.data.title,
+					description: service.data.summary,
+					url: absoluteUrl(serviceHref(service)),
+				},
+			})),
+		},
+	}),
+	...(siteConfig.licence && {
+		hasCredential: {
+			"@type": "EducationalOccupationalCredential",
+			name: siteConfig.licence,
+		},
+	}),
+	...(sameAs.length > 0 && { sameAs }),
+	...(siteConfig.rating &&
+		siteConfig.rating.value > 0 &&
+		siteConfig.rating.count > 0 && {
+			aggregateRating: {
+				"@type": "AggregateRating",
+				ratingValue: siteConfig.rating.value,
+				reviewCount: siteConfig.rating.count,
+			},
+		}),
+	...(schemaReviews.length > 0 && {
+		review: schemaReviews.map((review) => ({
+			"@type": "Review",
+			author: {
+				"@type": "Person",
+				name: review.data.reviewerName,
+			},
+			reviewRating: {
+				"@type": "Rating",
+				ratingValue: review.data.rating,
+				bestRating: 5,
+			},
+			reviewBody: review.data.quote,
+			datePublished: review.data.date.toISOString().split("T")[0],
+		})),
+	}),
+};
+---
+
+<script
+	type="application/ld+json"
+	set:html={JSON.stringify(schema)}
+	is:inline
+/>

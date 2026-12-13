@@ -1,0 +1,113 @@
+---
+import Heading from "@/components/ui/Heading.astro";
+import Kicker from "@/components/elements/Kicker.astro";
+import Button from "@/components/ui/Button.astro";
+import NewTabNote from "@/components/ui/NewTabNote.astro";
+import { externalAttrs } from "@/lib/external-link";
+import { sectionBackgroundClasses } from "@/lib/section-background";
+import type { InvitationProps } from "@/models/invitation";
+
+type Props = Omit<InvitationProps, "type">;
+
+const {
+	heading,
+	headingLang,
+	handwriting,
+	text,
+	actions,
+	timeline,
+	background = "deep",
+	inset = false,
+	kicker,
+	headingLevel = 2,
+	id,
+} = Astro.props;
+
+const [main, second] = actions;
+const ChildTag = `h${Math.min(headingLevel + 1, 6)}` as "h3";
+---
+
+<!--
+	The heading, the handwritten line, the text and the buttons on the left; from lg the timeline
+	on the right, at the bottom. The block takes its colours from background, as a section does.
+	With inset it stands in from the page edges from md, with the page colour around it.
+-->
+<section
+	id={id}
+	class:list={[
+		"invitation bg-background px-4 md:px-8",
+		inset && "py-12 md:px-6 md:py-16",
+	]}
+>
+	<div
+		class:list={[
+			"invitation-block",
+			sectionBackgroundClasses[background],
+			inset
+				? "-mx-4 px-4 py-14 md:mx-0 md:rounded-card md:px-8 md:py-20"
+				: "-mx-4 px-4 py-14 md:-mx-8 md:px-8 md:py-20",
+		]}
+	>
+		<div
+			class="mx-auto grid w-full max-w-wide gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:gap-20"
+		>
+			<div class="flex flex-col items-start gap-6">
+				<div class="flex flex-col gap-3">
+					<Heading
+						level={headingLevel}
+						looksLike={1}
+						class="text-5xl leading-[0.95] md:text-6xl lg:text-7xl"
+					>
+						<span lang={headingLang}>{heading}</span>
+					</Heading>
+					{
+						handwriting && (
+							<p class="invitation-handwriting origin-left -rotate-2 pl-1 font-hand text-2xl text-accent lg:text-3xl">
+								{handwriting}
+							</p>
+						)
+					}
+				</div>
+				<Kicker text={kicker} />
+				{text && <p class="max-w-prose text-lg lg:text-xl">{text}</p>}
+				<div class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
+					<Button href={main!.href}>{main!.label}</Button>
+					{
+						second && (
+							<a
+								href={second.href}
+								{...externalAttrs(second.href)}
+								class="button-label py-3 underline decoration-1 underline-offset-4 hover:decoration-2"
+							>
+								{second.label}
+								<NewTabNote href={second.href} />
+							</a>
+						)
+					}
+				</div>
+			</div>
+			{
+				timeline && (
+					<div class="invitation-timeline flex flex-col lg:self-end">
+						<ChildTag class="mb-3 font-display text-lg font-semibold">
+							{timeline.heading}
+						</ChildTag>
+						<ol
+							aria-label={timeline.heading}
+							class="border-b border-foreground/25"
+						>
+							{timeline.items.map((item) => (
+								<li class="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-5 border-t border-foreground/25 py-4 sm:grid-cols-[7rem_minmax(0,1fr)]">
+									<span class="pt-0.5 font-display font-extrabold">
+										{item.label}
+									</span>
+									<p class="text-lg">{item.text}</p>
+								</li>
+							))}
+						</ol>
+					</div>
+				)
+			}
+		</div>
+	</div>
+</section>

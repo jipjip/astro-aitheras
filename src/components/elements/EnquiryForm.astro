@@ -1,0 +1,359 @@
+---
+import "@/styles/form.css";
+import FormField from "@/components/elements/FormField.astro";
+import { Icon } from "astro-icon/components";
+import Button from "@/components/ui/Button.astro";
+import { genericCopy } from "@/lib/copy";
+import { siteConfig } from "@/config/site";
+import { formConfig } from "@/config/form";
+import { withTrailingSlash } from "@/lib/with-trailing-slash";
+import { absoluteUrl } from "@/lib/absolute-url";
+import type { FormProvider } from "@/models/form";
+
+const copy = genericCopy.enquiryForm;
+
+const { provider, formspreeId, customEndpoint } = formConfig;
+const actionUrls: Record<FormProvider, string> = {
+	none: "#",
+	formspree: `https://formspree.io/f/${formspreeId}`,
+	formsubmit: `https://formsubmit.co/${siteConfig.email}`,
+	netlify: withTrailingSlash("/thank-you"),
+	// An API endpoint, not a page, so it ignores the trailingSlash setting.
+	resend: "/api/contact",
+	custom: customEndpoint ?? "#",
+};
+const redirectTarget = absoluteUrl("/thank-you");
+// Each service expects its own honeypot field name: Netlify uses the one set in
+// netlify-honeypot, FormSubmit only knows _honey, and the others use _gotcha.
+const honeypotFieldName =
+	provider === "netlify"
+		? "bot-field"
+		: provider === "formsubmit"
+			? "_honey"
+			: "_gotcha";
+---
+
+<div data-enquiry>
+	<form
+		class="flex flex-col gap-4"
+		data-enquiry-form
+		data-provider={provider}
+		data-formspree-id={formspreeId}
+		data-recipient={siteConfig.email}
+		action={actionUrls[provider]}
+		method="post"
+		data-submitting-label={copy.submittingLabel}
+		data-custom-endpoint={customEndpoint}
+		{...provider === "netlify"
+			? {
+					"data-netlify": "true",
+					name: "enquiry",
+					"netlify-honeypot": "bot-field",
+				}
+			: {}}
+	>
+		{
+			provider === "netlify" && (
+				<input type="hidden" name="form-name" value="enquiry" />
+			)
+		}
+		{
+			provider !== "none" && (
+				<p class="hidden" aria-hidden="true">
+					<label>
+						{genericCopy.form.honeypotLabel}
+						<input
+							name={honeypotFieldName}
+							tabindex="-1"
+							autocomplete="off"
+							data-honeypot
+						/>
+					</label>
+				</p>
+			)
+		}
+		{
+			(provider === "formspree" ||
+				provider === "formsubmit" ||
+				provider === "custom") && (
+				<input type="hidden" name="_next" value={redirectTarget} />
+			)
+		}
+
+		<FormField label={copy.nameLabel} required>
+			<input
+				type="text"
+				name="name"
+				required
+				placeholder=" "
+				class="form-input"
+				autocomplete="name"
+			/>
+		</FormField>
+
+		<FormField label={copy.emailLabel} required>
+			<input
+				type="email"
+				name="email"
+				required
+				placeholder=" "
+				class="form-input"
+				autocomplete="email"
+			/>
+		</FormField>
+
+		<FormField label={copy.phoneLabel} required>
+			<input
+				type="tel"
+				name="phone"
+				required
+				placeholder=" "
+				pattern="\+?[0-9\s\(\)\-]{7,20}"
+				title={copy.phoneValidationHint}
+				class="form-input"
+				autocomplete="tel"
+			/>
+		</FormField>
+
+		{
+			copy.forOptions.length > 0 && (
+				<FormField label={copy.forLabel} required>
+					<select name="for" required class="form-input">
+						<option value="" selected>
+							{copy.chooseLabel}
+						</option>
+						{copy.forOptions.map((option) => (
+							<option value={option}>{option}</option>
+						))}
+					</select>
+				</FormField>
+			)
+		}
+
+		{
+			copy.topicOptions.length > 0 && (
+				<FormField label={copy.topicLabel}>
+					<select name="topic" class="form-input">
+						<option value="" selected>
+							{copy.chooseLabel}
+						</option>
+						{copy.topicOptions.map((option) => (
+							<option value={option}>{option}</option>
+						))}
+					</select>
+				</FormField>
+			)
+		}
+
+		<FormField label={copy.messageLabel}>
+			<textarea name="message" placeholder=" " class="form-input"></textarea>
+		</FormField>
+
+		{
+			/* Empty until sending fails: the script copies the message in from the template, so
+			   screen readers announce it then, and find nothing here before. While empty, sr-only
+			   takes it out of the layout without taking it out of the page. A live region without
+			   role="status": an empty element with that role is reported as having no text. */
+		}
+		<div
+			aria-live="polite"
+			aria-atomic="true"
+			class="text-sm font-semibold text-error empty:sr-only"
+			data-form-status
+		>
+		</div>
+		<template data-form-error-message set:html={copy.errorMessage} />
+
+		<Button type="submit" disabled={provider === "none"} class="self-start">
+			{copy.submitLabel}
+		</Button>
+	</form>
+
+	<div
+		data-enquiry-done
+		hidden
+		tabindex="-1"
+		class="flex flex-col items-start gap-4 py-4 outline-none"
+	>
+		<Icon
+			name="ph:check-circle"
+			class="size-10 text-accent"
+			aria-hidden="true"
+		/>
+		<p class="as-h3">{copy.successHeading}</p>
+		<p class="text-lg" set:html={copy.successMessage} />
+		<button type="button" data-enquiry-again class="link-inline cursor-pointer">
+			{copy.sendAnotherLabel}
+		</button>
+	</div>
+</div>
+
+<script>
+	import { topicKey } from "@/lib/topic-key";
+
+	// A link such as /contact/?topic=feeling-confident#enquiry preselects that topic.
+	// Both values are compared in lower case with dashes for spaces.
+	const topic = new URLSearchParams(window.location.search).get("topic");
+	if (topic) {
+		document
+			.querySelectorAll<HTMLSelectElement>('select[name="topic"]')
+			.forEach((select) => {
+				const match = [...select.options].find(
+					(option) =>
+						option.value && topicKey(option.value) === topicKey(topic),
+				);
+				if (match) select.value = match.value;
+			});
+	}
+
+	document
+		.querySelectorAll<
+			HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+		>(".form-input")
+		.forEach((field) => {
+			field.addEventListener("blur", () => {
+				const requiredHint = field
+					.closest(".form-field")
+					?.querySelector("[data-required]");
+				requiredHint?.classList.toggle("error", field.validity.valueMissing);
+			});
+		});
+
+	// Without JavaScript the form posts as plain HTML. With it, the submit is sent by fetch and
+	// the result shows in place. A page can have more than one form.
+	document
+		.querySelectorAll<HTMLFormElement>("[data-enquiry-form]")
+		.forEach((form) => {
+			const provider = form.dataset.provider;
+			const formspreeId = form.dataset.formspreeId;
+			const recipient = form.dataset.recipient;
+			const customEndpoint = form.dataset.customEndpoint;
+
+			if (provider === "none" && import.meta.env.DEV) {
+				console.warn(
+					"[EnquiryForm] No form provider configured. Set formConfig.provider in " +
+						"src/config/form.ts. The submit button stays disabled until you do.",
+				);
+			}
+
+			// On success the form is replaced by a focused thank-you panel, so screen readers
+			// read it. On error the form keeps what was typed.
+			const done = form.parentElement?.querySelector<HTMLElement>(
+				"[data-enquiry-done]",
+			);
+			const statusEl = form.querySelector<HTMLElement>("[data-form-status]");
+			const errorTemplate = form.querySelector<HTMLTemplateElement>(
+				"[data-form-error-message]",
+			);
+			const submitButton = form.querySelector<HTMLButtonElement>(
+				'button[type="submit"]',
+			);
+			const submitLabel = submitButton?.textContent ?? "";
+
+			const setStatus = (tone: "success" | "error" | null) => {
+				if (statusEl) {
+					statusEl.replaceChildren();
+					if (tone === "error" && errorTemplate)
+						statusEl.append(errorTemplate.content.cloneNode(true));
+				}
+				if (tone !== "success" || !done) return;
+				form.reset();
+				form.hidden = true;
+				done.hidden = false;
+				done.focus({ preventScroll: true });
+				done.scrollIntoView({ block: "center" });
+			};
+
+			done
+				?.querySelector("[data-enquiry-again]")
+				?.addEventListener("click", () => {
+					done.hidden = true;
+					form.hidden = false;
+					form.querySelector<HTMLElement>(".form-input")?.focus();
+				});
+
+			form.addEventListener("submit", async (event) => {
+				event.preventDefault();
+				if (provider === "none") return;
+				if (!form.checkValidity()) {
+					form.reportValidity();
+					return;
+				}
+
+				const honeypot =
+					form.querySelector<HTMLInputElement>("[data-honeypot]");
+				if (honeypot?.value) {
+					// Only a bot fills the honeypot. Show success but send nothing.
+					setStatus("success");
+					return;
+				}
+
+				submitButton?.setAttribute("disabled", "true");
+				if (submitButton)
+					submitButton.textContent =
+						form.dataset.submittingLabel ?? submitLabel;
+				setStatus(null);
+
+				const formData = new FormData(form);
+
+				try {
+					let response: Response;
+
+					if (provider === "netlify") {
+						// Netlify takes url-encoded fields (with form-name) posted to any page.
+						const encoded = new URLSearchParams();
+						for (const [key, value] of formData.entries()) {
+							encoded.append(key, String(value));
+						}
+						response = await fetch("/", {
+							method: "POST",
+							headers: {
+								"Content-Type": "application/x-www-form-urlencoded",
+							},
+							body: encoded.toString(),
+						});
+						if (!response.ok) throw new Error("Netlify Forms request failed.");
+					} else if (provider === "resend") {
+						response = await fetch("/api/contact", {
+							method: "POST",
+							headers: { "Content-Type": "application/json" },
+							body: JSON.stringify(Object.fromEntries(formData.entries())),
+						});
+						const data = await response.json().catch(() => ({}));
+						if (!response.ok || data.success === false) {
+							throw new Error(data.error || "Request failed.");
+						}
+					} else if (provider === "custom") {
+						if (!customEndpoint)
+							throw new Error("No custom endpoint configured.");
+						// Any 2xx counts as success. The response body is not read.
+						response = await fetch(customEndpoint, {
+							method: "POST",
+							body: formData,
+						});
+						if (!response.ok) throw new Error("Request failed.");
+					} else {
+						// Formspree and FormSubmit reply with JSON instead of a redirect when
+						// asked for it.
+						const url =
+							provider === "formsubmit"
+								? `https://formsubmit.co/ajax/${recipient}`
+								: `https://formspree.io/f/${formspreeId}`;
+						response = await fetch(url, {
+							method: "POST",
+							headers: { Accept: "application/json" },
+							body: formData,
+						});
+						if (!response.ok) throw new Error("Request failed.");
+					}
+
+					setStatus("success");
+				} catch {
+					setStatus("error");
+				} finally {
+					submitButton?.removeAttribute("disabled");
+					if (submitButton) submitButton.textContent = submitLabel;
+				}
+			});
+		});
+</script>

@@ -1,0 +1,10 @@
+---
+import type { KickerProps } from "@/models/kicker";
+
+type Props = KickerProps;
+
+// Place after the heading in the HTML; order-first shows it above. The parent must be flex or grid.
+const { text } = Astro.props;
+---
+
+{text && <p class="kicker order-first">{text}</p>}

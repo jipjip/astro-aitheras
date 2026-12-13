@@ -1,0 +1,255 @@
+---
+import SiteHeader from "@/components/layout/SiteHeader.astro";
+import NoticeBar from "@/components/layout/NoticeBar.astro";
+import SiteFooter from "@/components/layout/SiteFooter.astro";
+import LocalBusinessSchema from "@/components/elements/LocalBusinessSchema.astro";
+import { siteConfig } from "@/config/site";
+import { motionConfig } from "@/config/motion";
+import { genericCopy } from "@/lib/copy";
+import { absoluteUrl } from "@/lib/absolute-url";
+import "@/styles/global.css";
+// motion.css, or an empty file at motion level "none" (astro.config.mjs).
+import "@motion-style";
+import type { LayoutProps } from "@/models/layout";
+import { fillIn } from "@/lib/fill-in";
+
+type Props = LayoutProps;
+
+const { title, description, noindex = false } = Astro.props;
+const pageTitle = title
+	? fillIn(genericCopy.pageTitle, { page: title, site: siteConfig.name })
+	: siteConfig.name;
+const pageDescription = description ?? siteConfig.description;
+const ogImage = absoluteUrl(siteConfig.ogImage);
+const ogImageAlt = siteConfig.ogImageAlt;
+// The size of siteConfig.ogImage, as the README and site.schema.json ask for.
+const ogImageWidth = 1200;
+const ogImageHeight = 630;
+const imageMimeTypes: Record<string, string> = {
+	jpg: "image/jpeg",
+	jpeg: "image/jpeg",
+	png: "image/png",
+	webp: "image/webp",
+	avif: "image/avif",
+};
+const ogImageType =
+	imageMimeTypes[ogImage.split(".").pop()?.toLowerCase() ?? ""] ?? "image/jpeg";
+const canonicalUrl = absoluteUrl(Astro.url.pathname);
+const ogLocale = siteConfig.region
+	? `${siteConfig.locale}_${siteConfig.region.toUpperCase()}`
+	: undefined;
+// The fonts of the first screen: the heading font in Latin (the name in the header) and Greek
+// (the large headlines), and the handwriting under them. The sized fallback keeps body text
+// steady until Piazzolla arrives.
+const preloadFonts = [
+	"/fonts/commissioner-latin-wght-normal.woff2",
+	"/fonts/commissioner-greek-wght-normal.woff2",
+	"/fonts/mynerve-latin-400-normal.woff2",
+];
+---
+
+<html
+	lang={siteConfig.locale}
+	data-motion={motionConfig.level}
+	style={`--reveal-script-timeout: ${motionConfig.revealScriptTimeout}ms`}
+>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		{
+			preloadFonts.map((href) => (
+				<link
+					rel="preload"
+					href={href}
+					as="font"
+					type="font/woff2"
+					crossorigin
+				/>
+			))
+		}
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		{!noindex && <link rel="canonical" href={canonicalUrl} />}
+		{noindex && <meta name="robots" content="noindex, follow" />}
+		<meta name="description" content={pageDescription} />
+		<title>{pageTitle}</title>
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={pageDescription} />
+		<meta property="og:image" content={ogImage} />
+		<meta property="og:image:width" content={String(ogImageWidth)} />
+		<meta property="og:image:height" content={String(ogImageHeight)} />
+		<meta property="og:image:type" content={ogImageType} />
+		<meta property="og:image:alt" content={ogImageAlt} />
+		<meta property="og:url" content={canonicalUrl} />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={siteConfig.name} />
+		{ogLocale && <meta property="og:locale" content={ogLocale} />}
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={pageTitle} />
+		<meta name="twitter:description" content={pageDescription} />
+		<meta name="twitter:image" content={ogImage} />
+		<meta name="twitter:image:alt" content={ogImageAlt} />
+		<LocalBusinessSchema />
+		<script is:inline>
+			if (
+				document.documentElement.dataset.motion === "full" &&
+				!window.matchMedia("(prefers-reduced-motion: reduce)").matches
+			) {
+				document.documentElement.classList.add("js-reveal");
+			}
+		</script>
+	</head>
+	<body class="flex min-h-dvh flex-col">
+		<a
+			href="#main-content"
+			class="sr-only focus:not-sr-only focus:absolute focus:top-0 focus:left-0 focus:z-50 focus:bg-background focus:p-4"
+		>
+			{genericCopy.skipLink}
+		</a>
+		<NoticeBar />
+		<SiteHeader />
+		{/* Named after the page, so a screen reader announces more than "main". */}
+		<main
+			id="main-content"
+			aria-label={title ?? siteConfig.name}
+			class="flex-1"
+		>
+			<slot />
+		</main>
+		<SiteFooter />
+		<script>
+			import { motionConfig } from "@/config/motion";
+
+			const root = document.documentElement;
+			// The CSS fallback in global.css has already shown everything: do not hide it again.
+			if (performance.now() >= motionConfig.revealScriptTimeout) {
+				root.classList.remove("js-reveal");
+			}
+
+			// Removing js-reveal shows everything at once: the CSS only hides under it.
+			const showAll = () => root.classList.remove("js-reveal");
+
+			// Without IntersectionObserver nothing could reveal: show everything straight away.
+			if (
+				root.classList.contains("js-reveal") &&
+				!("IntersectionObserver" in window)
+			) {
+				showAll();
+			}
+
+			if (root.classList.contains("js-reveal")) {
+				try {
+					// Splits h2 headings into words. Not h1: it must not wait for a script.
+					// Text inside emphasis is split too, in place. Screen readers read words in
+					// separate spans one by one, so the split words are hidden from them and the
+					// heading's text follows once, whole, for screen readers only. A heading with
+					// a link is left as it is: hiding it would hide the link.
+					document
+						.querySelectorAll<HTMLElement>("h2[data-split-heading]")
+						.forEach((heading) => {
+							if (heading.querySelector("a")) return;
+							const wholeText = (heading.textContent ?? "").trim();
+							let wordIndex = 0;
+							const textNodes: Text[] = [];
+							const walker = document.createTreeWalker(
+								heading,
+								NodeFilter.SHOW_TEXT,
+							);
+							while (walker.nextNode()) {
+								const node = walker.currentNode as Text;
+								if (!node.parentElement?.closest("a")) textNodes.push(node);
+							}
+							textNodes.forEach((node) => {
+								const pieces = (node.textContent ?? "").split(/(\s+)/);
+								const fragment = document.createDocumentFragment();
+								pieces.forEach((piece) => {
+									if (piece.trim() === "") {
+										fragment.append(piece);
+										return;
+									}
+									const span = document.createElement("span");
+									span.textContent = piece;
+									span.dataset.revealWord = "";
+									span.style.transitionDelay = `${wordIndex * motionConfig.wordStagger}ms`;
+									fragment.append(span);
+									wordIndex++;
+								});
+								node.replaceWith(fragment);
+							});
+							const shown = document.createElement("span");
+							shown.setAttribute("aria-hidden", "true");
+							shown.append(...heading.childNodes);
+							const spoken = document.createElement("span");
+							spoken.className = "sr-only";
+							spoken.textContent = wholeText;
+							heading.append(shown, spoken);
+							heading.dataset.revealHeading = "";
+						});
+
+					const revealTargets = document.querySelectorAll<HTMLElement>(
+						"[data-reveal], [data-reveal-heading]",
+					);
+
+					const reveal = (el: HTMLElement) => {
+						el.classList.add("is-visible");
+						el.style.transitionDelay = "";
+					};
+
+					revealTargets.forEach((el) => {
+						if (el.getBoundingClientRect().bottom <= 0) {
+							reveal(el);
+						}
+					});
+
+					// An item plays once it is 15% visible; one marked data-reveal-late (on itself or
+					// a parent, for markup that takes no attributes of its own) waits until it is a quarter of
+					// the way up the screen, so it plays where the visitor looks. Each plays only when
+					// reached: nothing is revealed on a timer.
+					const onEnter = (
+						entries: IntersectionObserverEntry[],
+						seen: IntersectionObserver,
+					) => {
+						for (const entry of entries) {
+							if (entry.isIntersecting) {
+								reveal(entry.target as HTMLElement);
+								seen.unobserve(entry.target);
+							}
+						}
+					};
+					const observer = new IntersectionObserver(onEnter, {
+						threshold: 0.15,
+					});
+					const lateObserver = new IntersectionObserver(onEnter, {
+						rootMargin: "0px 0px -25% 0px",
+					});
+					revealTargets.forEach((el) => {
+						if (el.classList.contains("is-visible")) return;
+						(el.closest("[data-reveal-late]")
+							? lateObserver
+							: observer
+						).observe(el);
+					});
+
+					// A backstop on the visitor's own action, not a clock: at the bottom of the page
+					// anything an observer missed shows.
+					const atBottom = () => {
+						if (innerHeight + scrollY < root.scrollHeight - 2) return;
+						revealTargets.forEach(reveal);
+						observer.disconnect();
+						lateObserver.disconnect();
+						removeEventListener("scroll", atBottom);
+					};
+					addEventListener("scroll", atBottom, { passive: true });
+
+					// Only now, with everything in place, does the CSS safety net stand down. An error
+					// before this line shows everything at once.
+					root.classList.add("reveal-started");
+				} catch {
+					showAll();
+				}
+			}
+		</script>
+	</body>
+</html>

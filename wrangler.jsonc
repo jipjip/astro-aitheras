@@ -1,0 +1,16 @@
+{
+  // Only needed for Cloudflare. Delete this file if you host elsewhere.
+  //
+  // Worker name in the Cloudflare dashboard. Lowercase letters, digits and dashes only.
+  "name": "aitheras",
+  // Required by Wrangler. Fixes the Workers runtime behaviour to this date. Update it now and then.
+  "compatibility_date": "2026-08-21",
+  // Deploys the static dist/ folder. If you add a server adapter (e.g. for the Resend form
+  // provider), see https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/
+  // to point this file at the server entrypoint.
+  "assets": {
+    "directory": "./dist",
+    // A page that does not exist gets the site's own 404 page, with a 404 status.
+    "not_found_handling": "404-page",
+  },
+}

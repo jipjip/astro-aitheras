@@ -1,0 +1,166 @@
+/* The theme's shared motion: page transitions, the reveal on scroll and the button fills. Each
+   component with motion of its own imports it from src/styles/motion/ (e.g. cards.css),
+   through @motion-style/... like this file. Everything here can go without changing how a page
+   looks at rest: with motion level "none" (src/config/motion.ts) none of it is shipped, and with
+   "css" only the pure CSS effects run, because the scripts that start the others are not
+   shipped. Visitors who ask for reduced motion see the end states. */
+
+/* Page transitions: the browser crossfades from one page to the next (Chrome, Edge, Safari 18.2
+   and newer; elsewhere the next page simply loads). Short, because the new page's hero has a
+   reveal of its own. Off for visitors who ask for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 250ms;
+}
+
+/* The hero's entrance, on every load: the headline rises into place, her handwriting follows,
+   then the text and button, and the round photos (the hero's and the photo list's) fade in. CSS
+   only, so nothing waits for a script. */
+@media (prefers-reduced-motion: no-preference) {
+	.hero-headline-text {
+		animation: hero-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	}
+	.hero-headline-handwriting {
+		animation: hero-write 600ms 250ms ease-out both;
+	}
+	.hero-headline-body {
+		animation: hero-rise 600ms 400ms ease-out both;
+	}
+	/* Only the photo fades: its frame, the ring and fill in the section's colour, is there from the
+	   start, so the round cut-out never shows the lines behind it. */
+	.hero-headline-photo,
+	.photo-list-photo {
+		animation: hero-fade 900ms 150ms ease-out both;
+	}
+}
+
+@keyframes hero-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes hero-rise {
+	from {
+		opacity: 0;
+		translate: 0 0.25em;
+	}
+	to {
+		opacity: 1;
+		translate: 0 0;
+	}
+}
+
+/* Rotate stays with the element's own -2deg: only the clip moves, left to right, as if written. */
+@keyframes hero-write {
+	from {
+		clip-path: inset(0 100% 0 0);
+	}
+	to {
+		clip-path: inset(0 0 0 0);
+	}
+}
+
+html.js-reveal [data-reveal]:not(.is-visible) {
+	opacity: 0;
+	transform: translateY(0.75rem);
+}
+
+/* A printed page shows everything, reached or not. */
+@media print {
+	html.js-reveal [data-reveal]:not(.is-visible),
+	html.js-reveal [data-reveal]:not(.is-visible) > li,
+	html.js-reveal [data-reveal]:not(.is-visible) * {
+		opacity: 1 !important;
+		transform: none !important;
+		clip-path: none !important;
+		filter: none !important;
+	}
+}
+
+/* If the reveal script does not start in time, everything is shown anyway. The script turns
+   this off when it starts. */
+html.js-reveal:not(.reveal-started) [data-reveal]:not(.is-visible) {
+	animation: reveal-safety-net 0s var(--reveal-script-timeout, 3s) forwards;
+}
+
+@keyframes reveal-safety-net {
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* Stacked lists (the reviews, any .reveal-stack list): the list stays in place and its items
+   rise from an offset one after another, building the stack from the top down. A list sets its
+   own offset with --stack-offset (1rem by default), can slow down with --stack-speed (1 by
+   default; 1.2 is 20% slower) and start later with --stack-start (0ms by default). */
+html.js-reveal .reveal-stack[data-reveal]:not(.is-visible) {
+	opacity: 1;
+	transform: none;
+	animation: none;
+}
+
+html.js-reveal .reveal-stack[data-reveal]:not(.is-visible) > li {
+	opacity: 0;
+	transform: translateY(var(--stack-offset, 1rem));
+}
+
+html.js-reveal:not(.reveal-started)
+	.reveal-stack[data-reveal]:not(.is-visible)
+	> li {
+	animation: reveal-safety-net 0s var(--reveal-script-timeout, 3s) forwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.reveal-stack > li {
+		transition:
+			opacity calc(540ms * var(--stack-speed, 1)) ease-out,
+			transform calc(660ms * var(--stack-speed, 1))
+				cubic-bezier(0.2, 0.7, 0.2, 1);
+		transition-delay: calc(
+			var(--stack-start, 0ms) + var(--item-index, 0) * 84ms *
+				var(--stack-speed, 1)
+		);
+	}
+}
+
+[data-reveal-word] {
+	transition: opacity 600ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html.js-reveal [data-reveal-heading]:not(.is-visible) [data-reveal-word] {
+	opacity: 0;
+}
+
+/* Until the script has split them into words, section headings wait hidden, so one already on
+   screen does not show, vanish and fade in again. The safety net shows them if it never runs. */
+html.js-reveal:not(.reveal-started) h2[data-split-heading] {
+	opacity: 0;
+	animation: reveal-safety-net 0s var(--reveal-script-timeout, 3s) forwards;
+}
+
+/* Buttons: the hover fill runs from left to right instead of switching; isolated links' underline
+   drops instead of jumping. */
+.button-label.rounded-card {
+	transition:
+		background-size 320ms ease-out,
+		border-color 320ms ease-out;
+}
+
+:is(a.text-link, a.underline) {
+	transition: text-underline-offset 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.button-label.rounded-card,
+	:is(a.text-link, a.underline) {
+		transition: none;
+	}
+}

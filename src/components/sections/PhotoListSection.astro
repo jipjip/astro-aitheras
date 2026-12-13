@@ -1,0 +1,88 @@
+---
+import Section from "@/components/sections/Section.astro";
+import Container from "@/components/layout/Container.astro";
+import Heading from "@/components/ui/Heading.astro";
+import Kicker from "@/components/elements/Kicker.astro";
+import Photo from "@/components/ui/Photo.astro";
+import {
+	sectionBackgroundClasses,
+	sectionBorderClasses,
+} from "@/lib/section-background";
+import type { PhotoListProps } from "@/models/photo-list";
+
+type Props = Omit<PhotoListProps, "type">;
+
+const {
+	heading,
+	text,
+	items,
+	photo,
+	overlap = true,
+	kicker,
+	headingLevel = 2,
+	background = "default",
+	id,
+	itemStyle,
+} = Astro.props;
+---
+
+<!--
+	From lg up two columns: the photo and the heading on the left (5 parts), the list on the right
+	(7 parts); below that one column. The photo is round, in a frame (.photo-list-frame) with a
+	ring and a fill in this section's own colour, so a theme can fade the photo in while the shape
+	stays. The ring is --photo-ring wide (0.75rem unless the theme sets it); with overlap the
+	photo hangs 4rem into the section above, where the ring makes it look cut out of this one.
+	The list is named by the heading.
+-->
+<Section background={background} id={id}>
+	<Container
+		width="wide"
+		class="gap-10 py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16"
+	>
+		<div class="flex flex-col items-start gap-6">
+			{
+				photo && (
+					<span
+						class:list={[
+							"photo-list-frame relative z-10 block aspect-square w-60 shrink-0 overflow-hidden rounded-full border-[length:var(--photo-ring,0.75rem)] lg:w-80",
+							sectionBorderClasses[background],
+							sectionBackgroundClasses[background],
+							overlap && "lg:-mt-36",
+						]}
+					>
+						<Photo
+							src={photo.image}
+							alt={photo.alt}
+							widths={[320, 480, 640]}
+							sizes="(min-width: 64rem) 20rem, 15rem"
+							class="photo-list-photo block size-full object-cover"
+						/>
+					</span>
+				)
+			}
+			<div class="flex flex-col gap-4">
+				<Heading level={headingLevel} looksLike={2}>{heading}</Heading>
+				<Kicker text={kicker} />
+				{text && <p class="max-w-prose text-lg">{text}</p>}
+			</div>
+		</div>
+		<ul aria-label={heading} class="border-b border-border lg:self-start">
+			{
+				items.map((item, index) => (
+					<li
+						data-reveal
+						style={itemStyle?.(index)}
+						class="border-t border-border py-6 text-lg transition delay-(--reveal-delay) duration-700 ease-out lg:text-xl"
+					>
+						{item.lead && (
+							<strong class="photo-list-lead font-semibold">
+								{item.lead}{" "}
+							</strong>
+						)}
+						{item.text}
+					</li>
+				))
+			}
+		</ul>
+	</Container>
+</Section>

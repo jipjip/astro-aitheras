@@ -1,0 +1,51 @@
+---
+import type { NeighbourLinksProps } from "@/models/neighbour-links";
+
+type Props = NeighbourLinksProps;
+
+const { label, previous, next } = Astro.props;
+const links = [
+	previous && { ...previous, rel: "prev" },
+	next && { ...next, rel: "next" },
+].filter(Boolean) as (NonNullable<NeighbourLinksProps["next"]> & {
+	rel: "prev" | "next";
+})[];
+---
+
+<!--
+	Two links side by side from sm up, the next one always in the right column, so it stays in its
+	place when there is no previous. Each has a line on top in the primary colour.
+-->{
+	links.length > 0 && (
+		<nav aria-label={label} class="px-4 py-10 md:px-8 md:py-12">
+			<ul class="mx-auto grid max-w-wide gap-6 sm:grid-cols-2">
+				{links.map((link) => (
+					<li
+						class:list={[
+							"border-t-2 border-primary pt-4",
+							link.rel === "next" && "sm:col-start-2 sm:text-right",
+						]}
+					>
+						<a
+							href={link.href}
+							rel={link.rel}
+							class="group grid gap-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+						>
+							<span class="text-sm text-muted">
+								{link.rel === "prev" && <span aria-hidden="true">← </span>}
+								{link.direction}
+								{link.rel === "next" && <span aria-hidden="true"> →</span>}
+							</span>
+							<span
+								lang={link.titleLang}
+								class="font-display text-2xl font-extrabold group-hover:text-primary"
+							>
+								{link.title}
+							</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+	)
+}

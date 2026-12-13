@@ -1,0 +1,29 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getEntry, render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import SectionRenderer from "@/components/sections/SectionRenderer.astro";
+import { routeConfig } from "@/config/route";
+
+// The levels page (the services collection), at the path set in routeConfig.paths.services.
+// Its sections come from src/content/pages/services.md; a highlights section links the levels.
+export const getStaticPaths = (async () => {
+	const page = await getEntry("pages", "services");
+	if (!page) return [];
+	return [
+		{ params: { services: routeConfig.paths.services }, props: { page } },
+	];
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const { title, metaTitle, metaDescription, noindex, sections } = page.data;
+const { Content } = await render(page);
+---
+
+<Layout
+	title={metaTitle ?? title}
+	description={metaDescription}
+	noindex={noindex}
+>
+	<SectionRenderer sections={sections} Content={Content} />
+</Layout>

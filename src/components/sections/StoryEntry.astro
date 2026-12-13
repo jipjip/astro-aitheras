@@ -1,0 +1,19 @@
+---
+import StorySection from "@/components/sections/StorySection.astro";
+import { sectionActionHref } from "@/lib/section-action";
+import type { PageSection } from "@/lib/section-schema";
+
+// Resolves the story's link (a site.json link, a page or a path) to a plain one, which is all
+// StorySection takes. Its heading level comes from the renderer.
+type Props = Extract<PageSection, { type: "story" }>;
+
+const { type, action, headingLevel, ...section } = Astro.props;
+if (type !== "story") throw new Error(`StoryEntry got a ${type} section.`);
+const href = action ? await sectionActionHref(action) : undefined;
+---
+
+<StorySection
+	{...section}
+	action={action && href ? { label: action.label, href } : undefined}
+	headingLevel={headingLevel ?? 2}
+/>

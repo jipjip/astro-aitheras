@@ -1,0 +1,17 @@
+---
+import { Icon } from "astro-icon/components";
+import { siteConfig } from "@/config/site";
+import { genericCopy } from "@/lib/copy";
+import { telHref } from "@/lib/tel-href";
+---
+
+<p>
+	{genericCopy.callPrompt}{" "}
+	<a
+		href={`tel:${telHref(siteConfig.phone)}`}
+		class="inline-flex items-center gap-1 font-semibold text-primary"
+	>
+		<Icon name="ph:phone" class="h-4 w-4" aria-hidden="true" />
+		{siteConfig.phone}
+	</a>
+</p>

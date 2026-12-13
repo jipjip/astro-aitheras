@@ -1,0 +1,18 @@
+---
+import ConversationSection from "@/components/sections/ConversationSection.astro";
+import { revealDelay } from "@/lib/reveal-delay";
+import type { PageSection } from "@/lib/section-schema";
+
+// Gives the lines the theme's staggered reveal. Its heading level comes from the renderer.
+type Props = Extract<PageSection, { type: "conversation" }>;
+
+const { type, headingLevel, ...section } = Astro.props;
+if (type !== "conversation")
+	throw new Error(`ConversationEntry got a ${type} section.`);
+---
+
+<ConversationSection
+	{...section}
+	headingLevel={headingLevel ?? 2}
+	itemStyle={revealDelay}
+/>

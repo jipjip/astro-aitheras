@@ -1,0 +1,18 @@
+---
+import PhotoListSection from "@/components/sections/PhotoListSection.astro";
+import { revealDelay } from "@/lib/reveal-delay";
+import type { PageSection } from "@/lib/section-schema";
+
+// Gives the list the theme's staggered reveal. Its heading level comes from the renderer.
+type Props = Extract<PageSection, { type: "photo-list" }>;
+
+const { type, headingLevel, ...section } = Astro.props;
+if (type !== "photo-list")
+	throw new Error(`PhotoListEntry got a ${type} section.`);
+---
+
+<PhotoListSection
+	{...section}
+	headingLevel={headingLevel ?? 2}
+	itemStyle={revealDelay}
+/>

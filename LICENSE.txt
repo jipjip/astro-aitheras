@@ -1,0 +1,160 @@
+AITHERAS FREE LICENSE
+
+Copyright (c) JipJip.com. All rights reserved.
+
+Last updated: 2026-12-13
+
+--------------------------------------------------------------------------------
+PLAIN-LANGUAGE SUMMARY (not a substitute for the terms below)
+--------------------------------------------------------------------------------
+
+Aitheras is free. You can use it to build and sell as many websites as you
+like, for yourself or for clients, and you can customize it however you
+want. You may keep your site's code in a repository of your own, public or
+private.
+
+You can't resell, redistribute, or repackage Aitheras itself, or a
+lightly-modified copy of it, as a template, theme, starter kit, or
+boilerplate, whether for money or for free. To share it, link to the
+Licensor's own download or repository.
+
+If any of the plain-language summary above conflicts with the full terms
+below, the full terms below apply.
+
+--------------------------------------------------------------------------------
+1. DEFINITIONS
+--------------------------------------------------------------------------------
+
+"Item" means the Aitheras source code, templates, styles, and configuration
+files as distributed by the Licensor, including any updates the Licensor
+provides. It does not include the third-party components or the demo
+photos described in Section 5.
+
+"Licensor" means JipJip.com, the owner and author of the Item.
+
+"You" or "Licensee" means the individual or organization that has obtained
+a copy of the Item, free of charge, from the Licensor's download or public
+repository.
+
+"End Product" means a website, web application, or similar digital product
+that you build using the Item, whether for yourself or for a client.
+
+"End User" means a visitor or user of an End Product.
+
+--------------------------------------------------------------------------------
+2. GRANT OF LICENSE
+--------------------------------------------------------------------------------
+
+Subject to your compliance with this Agreement, the Licensor grants you a
+perpetual, worldwide, non-exclusive, non-transferable license to:
+
+  a. Use, modify, and adapt the Item to build an unlimited number of End
+     Products, for personal use, for your own business, or for clients.
+
+  b. Sell or deliver an End Product you built with the Item to a client for
+     a one-time fee, a subscription, or any other arrangement between you
+     and that client.
+
+  c. Change, remove, or replace any part of the Item, including its code,
+     styles, content, and assets, as part of building an End Product.
+
+  d. Keep the Item, or an End Product built with it, in a code repository
+     of your own, public or private, for example by using the public
+     repository's "Use this template" button, and deploy it from there, as
+     long as the repository is your End Product and is not offered as a
+     template, theme, or starter kit.
+
+This license does not expire and costs nothing; once obtained, you may keep
+using the Item under these terms indefinitely.
+
+--------------------------------------------------------------------------------
+3. RESTRICTIONS
+--------------------------------------------------------------------------------
+
+You may NOT:
+
+  a. Resell, redistribute, sublicense, rent, lease, or give away the Item
+     itself, as-is or with superficial modifications, whether for a fee or
+     for free.
+
+  b. Use the Item, in whole or in part, to create a competing template,
+     theme, starter kit, boilerplate, or UI kit, and make it available for
+     sale or for free, on any marketplace, website, or code repository.
+
+  c. Claim authorship of the Item, or remove or alter any copyright,
+     attribution, or license notices contained in it.
+
+  d. Use the Item to build a website builder, site generator, or any tool
+     that gives End Users access to the Item's own source files or lets
+     them assemble their own copy of it.
+
+None of these restrictions apply to the End Products you build. You are
+free to build, brand, and sell End Products without restriction, so long as
+the Item itself is not being resold, redistributed, or repackaged as
+described above.
+
+--------------------------------------------------------------------------------
+4. OWNERSHIP
+--------------------------------------------------------------------------------
+
+The Licensor retains all right, title, and interest in and to the Item,
+including all associated intellectual property rights. This Agreement grants
+you a license to use the Item; it does not transfer ownership of the Item to
+you.
+
+--------------------------------------------------------------------------------
+5. THIRD-PARTY COMPONENTS AND DEMO PHOTOS
+--------------------------------------------------------------------------------
+
+The Item bundles a small number of third-party assets that are licensed
+separately from the Item and are not restricted by this Agreement:
+
+  - The Commissioner, Piazzolla and Mynerve font families, licensed under
+    the SIL Open Font License 1.1 (see public/fonts/OFL-commissioner.txt,
+    public/fonts/OFL-piazzolla.txt and public/fonts/OFL-mynerve.txt). The
+    favicons are the letter Epsilon from Commissioner, drawn as a path.
+
+  - The Phosphor icon set (via Iconify), licensed under the MIT License.
+
+These components may be used, modified, and redistributed on their own
+terms, independent of this Agreement, to the extent their own licenses
+allow. See the README's "Attribution" section for the full list of
+third-party assets used in the Item and their sources.
+
+The demo photos (the images in src/assets/images/ and public/og-image.jpg)
+were generated with Canva's AI image tools. They are placeholders, meant to
+be replaced with the real business's own photos. The Licensor does not claim
+copyright in them and gives no warranty that they are free of third-party
+rights. You may use and alter them in your End Products; you may not sell or
+distribute them on their own, as stock images or standalone assets.
+
+--------------------------------------------------------------------------------
+6. TERMINATION
+--------------------------------------------------------------------------------
+
+This license terminates automatically if you violate any of its terms. Upon
+termination, you must stop distributing any End Product that was created in
+violation of this Agreement until the violation is corrected. Termination
+does not affect End Products that were built and delivered in compliance
+with this Agreement prior to the violation.
+
+--------------------------------------------------------------------------------
+7. NO WARRANTY; LIMITATION OF LIABILITY
+--------------------------------------------------------------------------------
+
+THE ITEM IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+LICENSOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN
+CONNECTION WITH THE ITEM OR THE USE OR OTHER DEALINGS IN THE ITEM.
+
+--------------------------------------------------------------------------------
+8. GOVERNING LAW
+--------------------------------------------------------------------------------
+
+This Agreement is governed by the laws of the Netherlands.
+
+--------------------------------------------------------------------------------
+
+Questions about this license can be directed to the Licensor at JipJip.com.

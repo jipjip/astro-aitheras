@@ -1,0 +1,177 @@
+---
+import Heading from "@/components/ui/Heading.astro";
+import NewTabNote from "@/components/ui/NewTabNote.astro";
+import Photo from "@/components/ui/Photo.astro";
+import { externalAttrs } from "@/lib/external-link";
+import type { HeroHeadlineProps } from "@/models/hero-headline";
+
+type Props = Omit<HeroHeadlineProps, "type">;
+
+const {
+	heading,
+	headingLang,
+	accessibleHeading,
+	handwriting,
+	text,
+	actions = [],
+	photo,
+	size = "full",
+	headingLevel = 1,
+	id,
+} = Astro.props;
+
+const [main, second] = actions;
+// The heading's width in average characters, for the size that fits it on one line: narrow
+// letters and punctuation count less, capitals and the widest letters more.
+const narrow = /[\s.,;:!?'’ilIjtfrı|ίϊΐ]/u;
+const widest = /[mwMWΜΩΨΦШЩЖ]/u;
+const length = Math.max(
+	[...heading].reduce(
+		(sum, char) =>
+			sum +
+			(narrow.test(char)
+				? 0.55
+				: widest.test(char)
+					? 1.6
+					: char !== char.toLowerCase()
+						? 1.3
+						: 1),
+		0,
+	),
+	4,
+).toFixed(2);
+const focusRing =
+	"focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+---
+
+<!--
+	The heading keeps to the top and the rest to the bottom, with the space between them. The
+	heading is set on one line, as large as its container allows: its size is the container's
+	width divided by its length in characters times the display font's average character width
+	(--hero-headline-char, in em, set by the theme for its font), up to --hero-headline-max. The
+	photo is round, beside the text from 48rem, and from 72rem hangs 10rem into the next section,
+	in a frame (.hero-headline-frame) with a ring and a fill in the hero's own colour, so a theme
+	can fade the photo in while the cut-out shape stays. The ring is --photo-ring wide (0.75rem
+	unless the theme sets it), so where it crosses into the next section it looks cut out of this
+	one. The "above" slot takes a
+	line before the heading, such as a link back to the parent page.
+-->
+<section
+	id={id}
+	class="hero-headline overflow-x-clip bg-background px-4 text-foreground @container md:px-8"
+>
+	<div
+		class:list={[
+			"mx-auto grid max-w-wide",
+			size === "compact"
+				? "gap-y-10 pt-10 pb-12 @3xl:pt-14 @3xl:pb-16"
+				: "gap-y-16 pt-14 pb-14 @3xl:min-h-176 @3xl:pt-24 @3xl:pb-20",
+		]}
+	>
+		<div class="flex min-w-0 flex-col gap-2 self-start @container">
+			<!-- Above the heading in the stacking order: the headline's line box reaches up over it. -->
+			{
+				Astro.slots.has("above") && (
+					<div class="relative z-10">
+						<slot name="above" />
+					</div>
+				)
+			}
+			<Heading
+				level={headingLevel}
+				looksLike={1}
+				class="hero-headline-heading leading-[0.9] whitespace-nowrap"
+			>
+				<span
+					class:list={[
+						"hero-headline-text inline-block pb-[0.12em]",
+						size === "compact" && "hero-headline-text-compact",
+					]}
+					lang={headingLang}
+					aria-hidden={accessibleHeading ? "true" : undefined}
+					style={`--length: ${length}`}>{heading}</span
+				>
+				{accessibleHeading && <span class="sr-only">{accessibleHeading}</span>}
+			</Heading>
+			{
+				handwriting && (
+					<p class="hero-headline-handwriting origin-left -rotate-2 pl-1 font-hand text-2xl text-accent @3xl:text-4xl">
+						{handwriting}
+					</p>
+				)
+			}
+		</div>
+
+		<div
+			class:list={[
+				"grid items-end gap-x-12 gap-y-10 self-end",
+				photo && "@3xl:grid-cols-[minmax(0,1fr)_auto]",
+			]}
+		>
+			<div
+				class="hero-headline-body flex max-w-[36em] flex-col items-start gap-6"
+			>
+				{text && <p class="text-lg text-pretty">{text}</p>}
+				{
+					main && (
+						<div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+							<a
+								href={main.href}
+								{...externalAttrs(main.href)}
+								class:list={[
+									"button-label inline-flex items-center justify-center gap-2 rounded-card bg-primary px-5 py-3 text-center text-background",
+									focusRing,
+								]}
+							>
+								{main.label}
+								<NewTabNote href={main.href} />
+							</a>
+							{second && (
+								<a
+									href={second.href}
+									{...externalAttrs(second.href)}
+									class:list={[
+										"button-label py-3 underline decoration-1 underline-offset-4 hover:decoration-2",
+										focusRing,
+									]}
+								>
+									{second.label}
+									<NewTabNote href={second.href} />
+								</a>
+							)}
+						</div>
+					)
+				}
+			</div>
+			{
+				photo && (
+					<span class="hero-headline-frame relative z-10 block aspect-square w-60 shrink-0 overflow-hidden rounded-full border-[length:var(--photo-ring,0.75rem)] border-background bg-background @3xl:w-80 @6xl:-mb-40 @6xl:w-120">
+						<Photo
+							src={photo.image}
+							alt={photo.alt}
+							widths={[320, 480, 640, 960]}
+							sizes="(min-width: 72rem) 30rem, (min-width: 48rem) 20rem, 15rem"
+							loading="eager"
+							fetchpriority="high"
+							class="hero-headline-photo block size-full object-cover"
+						/>
+					</span>
+				)
+			}
+		</div>
+	</div>
+</section>
+
+<style>
+	.hero-headline-text-compact {
+		--hero-headline-max: 9rem;
+	}
+
+	.hero-headline-text {
+		display: block;
+		font-size: min(
+			var(--hero-headline-max, 13rem),
+			calc(100cqi / (var(--length) * var(--hero-headline-char, 0.62)))
+		);
+	}
+</style>

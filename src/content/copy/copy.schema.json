@@ -1,0 +1,413 @@
+{
+  "type": "object",
+  "properties": {
+    "skipLink": {
+      "type": "string",
+      "description": "Screen-reader-only link at the very top of the page. Lets keyboard users skip straight to the main content instead of tabbing through the header first."
+    },
+    "pageTitle": {
+      "type": "string",
+      "description": "The title in the browser tab and search results: {page} is the page, {site} the business name."
+    },
+    "callPrompt": {
+      "type": "string",
+      "description": "A short prompt before the phone number on the 404 and form-error pages."
+    },
+    "hoursSeparator": {
+      "type": "string",
+      "description": "The word placed between an opening and closing time, e.g. \"08:00 to 17:00\"."
+    },
+    "hoursClosedLabel": {
+      "type": "string",
+      "description": "Shown next to a day with no opening hours set."
+    },
+    "hours24Label": {
+      "type": "string",
+      "description": "Shown next to a day marked as open 24 hours."
+    },
+    "opensInNewTabLabel": {
+      "type": "string",
+      "description": "Screen-reader-only text added after links that open in a new tab (social icons, the map, other sites)."
+    },
+    "noticeLabel": {
+      "type": "string",
+      "description": "The name screen readers give the notice bar at the top of every page (notice in site.json)."
+    },
+    "header": {
+      "type": "object",
+      "description": "Accessibility labels for the header's navigation and mobile menu button.",
+      "properties": {
+        "navLabel": {
+          "type": "string"
+        },
+        "mobileNavLabel": {
+          "type": "string"
+        },
+        "openMenuLabel": {
+          "type": "string"
+        },
+        "closeMenuLabel": {
+          "type": "string"
+        },
+        "menuLabel": {
+          "type": "string",
+          "description": "The name screen readers give the menu that opens on phones."
+        },
+        "mainActionLabel": {
+          "type": "string",
+          "description": "The main action's button in the header, the mobile menu and the visit section, for example Book a conversation. Shown only when actions.reserve is set in site.json."
+        }
+      },
+      "required": [
+        "navLabel",
+        "mobileNavLabel",
+        "openMenuLabel",
+        "closeMenuLabel",
+        "menuLabel",
+        "mainActionLabel"
+      ],
+      "additionalProperties": false
+    },
+    "form": {
+      "type": "object",
+      "description": "Shared text used on every form field across the site (required marker, validation error).",
+      "properties": {
+        "requiredLabel": {
+          "type": "string"
+        },
+        "invalidFieldMessage": {
+          "type": "string"
+        },
+        "honeypotLabel": {
+          "type": "string",
+          "description": "The label of the hidden field that catches spam bots. People never see it."
+        }
+      },
+      "required": ["requiredLabel", "invalidFieldMessage", "honeypotLabel"],
+      "additionalProperties": false
+    },
+    "enquiryForm": {
+      "type": "object",
+      "description": "Text for the enquiry form.",
+      "properties": {
+        "nameLabel": {
+          "type": "string"
+        },
+        "emailLabel": {
+          "type": "string"
+        },
+        "phoneLabel": {
+          "type": "string"
+        },
+        "forLabel": {
+          "type": "string",
+          "description": "The first question: who the enquiry is for."
+        },
+        "forOptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Options for who the enquiry is for, e.g. Myself and My business. Leave the list empty to hide the field."
+        },
+        "chooseLabel": {
+          "type": "string",
+          "description": "The first, empty choice in the form's dropdowns, shown until one is picked. Screen readers read it too, so it cannot be left blank."
+        },
+        "topicLabel": {
+          "type": "string"
+        },
+        "topicOptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Options in the topic dropdown. A link with ?topic= and an option's words, e.g. ?topic=feeling-confident, preselects it, as a booking button in a service page's own sections does: keep each level's title among the options. Leave the list empty to hide the field."
+        },
+        "messageLabel": {
+          "type": "string"
+        },
+        "submitLabel": {
+          "type": "string"
+        },
+        "submittingLabel": {
+          "type": "string"
+        },
+        "successHeading": {
+          "type": "string",
+          "description": "Shown in place of the form once an enquiry is sent."
+        },
+        "successMessage": {
+          "type": "string",
+          "description": "Below successHeading. Visitors without JavaScript see src/content/pages/thank-you.md instead, so keep the two saying the same thing."
+        },
+        "sendAnotherLabel": {
+          "type": "string",
+          "description": "The link under the thank-you that brings the form back."
+        },
+        "errorMessage": {
+          "type": "string",
+          "description": "Shown above the button when sending fails; the form stays filled in. Visitors without JavaScript may see src/content/pages/thank-you-error.md instead."
+        },
+        "phoneValidationHint": {
+          "type": "string",
+          "description": "Shown when the phone number does not look like one."
+        }
+      },
+      "required": [
+        "nameLabel",
+        "emailLabel",
+        "phoneLabel",
+        "forLabel",
+        "forOptions",
+        "chooseLabel",
+        "topicLabel",
+        "topicOptions",
+        "messageLabel",
+        "submitLabel",
+        "submittingLabel",
+        "successHeading",
+        "successMessage",
+        "sendAnotherLabel",
+        "errorMessage",
+        "phoneValidationHint"
+      ],
+      "additionalProperties": false
+    },
+    "footer": {
+      "type": "object",
+      "description": "Headings and labels used in the site footer.",
+      "properties": {
+        "signOff": {
+          "type": "string",
+          "description": "The closing words at the top of the footer, set large."
+        },
+        "signOffLang": {
+          "type": "string",
+          "description": "The language of signOff when it is not the site's, such as el. Leave empty otherwise."
+        },
+        "signOffHandwriting": {
+          "type": "string",
+          "description": "A short line under signOff in the handwriting font, such as its translation. Leave empty for none."
+        },
+        "navLabel": {
+          "type": "string",
+          "description": "The name of the footer's row of links, for screen readers."
+        }
+      },
+      "required": ["signOff", "signOffLang", "signOffHandwriting", "navLabel"],
+      "additionalProperties": false
+    },
+    "footerSocial": {
+      "type": "object",
+      "description": "Screen-reader labels for the social profile icons in the footer. Which icons actually show depends on which links are filled in under social in src/content/settings/site.json.",
+      "properties": {
+        "facebookLabel": {
+          "type": "string"
+        },
+        "xLabel": {
+          "type": "string"
+        },
+        "instagramLabel": {
+          "type": "string"
+        },
+        "pinterestLabel": {
+          "type": "string"
+        },
+        "youtubeLabel": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "facebookLabel",
+        "xLabel",
+        "instagramLabel",
+        "pinterestLabel",
+        "youtubeLabel"
+      ],
+      "additionalProperties": false
+    },
+    "reviewCard": {
+      "type": "object",
+      "description": "The words around a rating: on the rating line, and read out after the stars on each review.",
+      "properties": {
+        "ratingOutOfLabel": {
+          "type": "string",
+          "description": "After a score, e.g. out of 5: on the rating line, and read out after the stars of each review."
+        },
+        "ratingReviewsLabel": {
+          "type": "string",
+          "description": "After the number of reviews in the rating line."
+        },
+        "credit": {
+          "type": "string",
+          "description": "Who wrote a review: {name} and {location}."
+        }
+      },
+      "required": ["ratingOutOfLabel", "ratingReviewsLabel", "credit"],
+      "additionalProperties": false
+    },
+    "$schema": {
+      "type": "string"
+    },
+    "visit": {
+      "type": "object",
+      "description": "Wording in the visit section: where you are, when you are open, and how to get there.",
+      "properties": {
+        "addressHeading": {
+          "type": "string"
+        },
+        "hoursHeading": {
+          "type": "string"
+        },
+        "directionsLabel": {
+          "type": "string",
+          "description": "The link that opens your address in a maps app."
+        },
+        "callLabel": {
+          "type": "string"
+        },
+        "emailLabel": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "addressHeading",
+        "hoursHeading",
+        "directionsLabel",
+        "callLabel",
+        "emailLabel"
+      ],
+      "additionalProperties": false
+    },
+    "services": {
+      "type": "object",
+      "description": "Text on the services pages. The services themselves are in src/content/services.",
+      "properties": {
+        "backLabel": {
+          "type": "string",
+          "description": "The link back to the services page, above a service's title."
+        },
+        "catalogName": {
+          "type": "string",
+          "description": "The name of the list of services in the structured data for search engines."
+        },
+        "previousLabel": {
+          "type": "string",
+          "description": "The link to the item before this one at the foot of its page, such as the level below."
+        },
+        "nextLabel": {
+          "type": "string",
+          "description": "The link to the item after this one at the foot of its page."
+        },
+        "stepsLabel": {
+          "type": "string",
+          "description": "The name of those two links for screen readers."
+        },
+        "bookLabel": {
+          "type": "string",
+          "description": "The button in the header of an item's page, to the enquiry form with the item chosen."
+        }
+      },
+      "required": [
+        "backLabel",
+        "catalogName",
+        "previousLabel",
+        "nextLabel",
+        "stepsLabel",
+        "bookLabel"
+      ],
+      "additionalProperties": false
+    },
+    "listLabels": {
+      "type": "object",
+      "description": "Names screen readers announce for lists that have no heading of their own.",
+      "properties": {
+        "menuActions": {
+          "type": "string",
+          "description": "The booking, call and client login links at the bottom of the mobile menu."
+        }
+      },
+      "required": ["menuActions"],
+      "additionalProperties": false
+    },
+    "blog": {
+      "type": "object",
+      "description": "The posts (the blog collection): the list, a topic's page and a post's links.",
+      "additionalProperties": false,
+      "required": [
+        "backLabel",
+        "olderLabel",
+        "newerLabel",
+        "stepsLabel",
+        "allLabel",
+        "filtersLabel",
+        "tagsLabel",
+        "tagTitle",
+        "emptyText"
+      ],
+      "properties": {
+        "backLabel": {
+          "type": "string",
+          "description": "The link from a post back to the list of posts."
+        },
+        "olderLabel": {
+          "type": "string",
+          "description": "The link to the post before this one, at the foot of a post."
+        },
+        "newerLabel": {
+          "type": "string",
+          "description": "The link to the post after this one, at the foot of a post."
+        },
+        "stepsLabel": {
+          "type": "string",
+          "description": "The name of those two links for screen readers."
+        },
+        "allLabel": {
+          "type": "string",
+          "description": "The first topic link above the list of posts: all of them."
+        },
+        "filtersLabel": {
+          "type": "string",
+          "description": "The name of the topic links above the list of posts, for screen readers."
+        },
+        "tagsLabel": {
+          "type": "string",
+          "description": "The name of the topic links on a post, for screen readers."
+        },
+        "tagTitle": {
+          "type": "string",
+          "description": "The heading of a topic's page. {tag} is the topic."
+        },
+        "emptyText": {
+          "type": "string",
+          "description": "Shown in place of the list when there are no posts yet."
+        }
+      }
+    }
+  },
+  "required": [
+    "skipLink",
+    "pageTitle",
+    "callPrompt",
+    "hoursSeparator",
+    "hoursClosedLabel",
+    "hours24Label",
+    "opensInNewTabLabel",
+    "noticeLabel",
+    "header",
+    "form",
+    "enquiryForm",
+    "footer",
+    "footerSocial",
+    "reviewCard",
+    "visit",
+    "services",
+    "listLabels",
+    "blog"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "Aitheras wording",
+  "description": "Every user-facing string the theme renders that is not page content. Your editor reads this file for the explanation beside each key, and flags a missing or misspelled one as you type."
+}

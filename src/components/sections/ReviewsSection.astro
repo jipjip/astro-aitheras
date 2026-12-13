@@ -1,0 +1,113 @@
+---
+import { getCollection } from "astro:content";
+import { Icon } from "astro-icon/components";
+import Section from "@/components/sections/Section.astro";
+import Container from "@/components/layout/Container.astro";
+import SectionHeader from "@/components/elements/SectionHeader.astro";
+import ReviewCard from "@/components/elements/ReviewCard.astro";
+import NewTabNote from "@/components/ui/NewTabNote.astro";
+import { externalAttrs } from "@/lib/external-link";
+import { siteConfig } from "@/config/site";
+import { genericCopy } from "@/lib/copy";
+import type { PageSection } from "@/lib/section-schema";
+
+type Props = Extract<PageSection, { type: "reviews" }>;
+
+const {
+	heading,
+	reviewLabel,
+	headingLevel = 2,
+	background = "default",
+	id,
+} = Astro.props;
+
+// The three newest reviews, as equal cards.
+const reviews = (await getCollection("reviews"))
+	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+	.slice(0, 3);
+const rating = siteConfig.rating;
+const showRating = rating && rating.value > 0 && rating.count > 0;
+const ratingValue = showRating ? Math.min(5, Math.max(0, rating.value)) : 0;
+const ratingStars =
+	"★".repeat(Math.round(ratingValue)) + "☆".repeat(5 - Math.round(ratingValue));
+const RatingTag = showRating && rating.url ? "a" : "div";
+const reviewUrl = rating?.reviewUrl;
+// Google's mark on the button when the link goes to Google.
+const reviewOnGoogle = Boolean(
+	reviewUrl && /(^|\.)google\./.test(new URL(reviewUrl).hostname),
+);
+---
+
+<!--
+	The heading with the average rating beside it, the three newest reviews as cards, and a
+	button to leave a review under them when site.json has a reviewUrl.
+-->{
+	reviews.length > 0 && (
+		<Section background={background} id={id}>
+			<Container columns={1}>
+				<div class="flex flex-col gap-6 pt-4 pb-10 md:flex-row md:items-end md:justify-between">
+					<SectionHeader heading={heading} level={headingLevel} />
+					{showRating && (
+						<RatingTag
+							href={rating.url}
+							{...(rating.url ? externalAttrs(rating.url) : {})}
+							class="group flex items-center gap-3"
+						>
+							<span class="font-display text-4xl font-extrabold leading-none">
+								{ratingValue}
+								<span class="sr-only">
+									{genericCopy.reviewCard.ratingOutOfLabel}
+								</span>
+							</span>
+							<span class="flex flex-col">
+								<span aria-hidden="true" class="tracking-widest text-primary">
+									{ratingStars}
+								</span>
+								<span
+									class:list={[
+										"text-sm text-muted",
+										rating.url &&
+											"underline decoration-border underline-offset-4 group-hover:decoration-current group-focus-visible:decoration-current",
+									]}
+								>
+									{rating.count} {genericCopy.reviewCard.ratingReviewsLabel}
+								</span>
+							</span>
+							{rating.url && <NewTabNote href={rating.url} />}
+						</RatingTag>
+					)}
+				</div>
+
+				{/* The cards rise one after another once the list is well into view. */}
+				<ul
+					aria-label={heading}
+					class="reveal-stack @container grid gap-4 md:grid-cols-3 [--stack-offset:1.5rem]"
+					data-reveal
+					data-reveal-late
+				>
+					{reviews.map((review, index) => (
+						<li style={`--item-index: ${index}`}>
+							<ReviewCard review={review} />
+						</li>
+					))}
+				</ul>
+
+				{reviewUrl && (
+					<p class="flex justify-center pt-10 pb-4">
+						<a
+							href={reviewUrl}
+							{...externalAttrs(reviewUrl)}
+							class="button-label inline-flex items-center gap-3 rounded-card border-2 border-primary px-6 py-3 text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
+						>
+							{reviewOnGoogle && (
+								<Icon name="ph:google-logo" aria-hidden="true" class="size-5" />
+							)}
+							{reviewLabel}
+							<NewTabNote href={reviewUrl} />
+						</a>
+					</p>
+				)}
+			</Container>
+		</Section>
+	)
+}

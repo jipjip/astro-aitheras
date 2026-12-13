@@ -1,0 +1,63 @@
+---
+import PostListSection from "@/components/sections/PostListSection.astro";
+import { genericCopy } from "@/lib/copy";
+import {
+	allTags,
+	blogPath,
+	formatPostDate,
+	getPosts,
+	postHref,
+	tagHref,
+	tagSlug,
+	type Post,
+} from "@/lib/blog";
+import type { PageSection } from "@/lib/section-schema";
+
+// Fills PostListSection from src/content/blog. A topic's page passes its tag, so the list shows
+// only that topic and its link is marked current. Its heading level comes from the renderer.
+type Props = Extract<PageSection, { type: "posts" }> & { tag?: string };
+
+const { type, limit, filters, tag, headingLevel, ...section } = Astro.props;
+if (type !== "posts") throw new Error(`PostsEntry got a ${type} section.`);
+
+const copy = genericCopy.blog;
+const all = await getPosts();
+const shown = (
+	tag
+		? all.filter((post) =>
+				post.data.tags.some((t) => tagSlug(t) === tagSlug(tag)),
+			)
+		: all
+).slice(0, limit);
+
+const toItem = (post: Post) => ({
+	title: post.data.title,
+	titleLang: post.data.titleLang,
+	meaning: post.data.meaning,
+	text: post.data.description,
+	href: postHref(post),
+	label: post.data.tags[0],
+	date: post.data.publishDate.toISOString().slice(0, 10),
+	dateLabel: formatPostDate(post.data.publishDate),
+});
+
+const filterLinks = filters
+	? [
+			{ label: copy.allLabel, href: blogPath(), current: !tag },
+			...allTags(all).map((name) => ({
+				label: name,
+				href: tagHref(name),
+				current: Boolean(tag) && tagSlug(name) === tagSlug(tag ?? ""),
+			})),
+		]
+	: [];
+---
+
+<PostListSection
+	{...section}
+	items={shown.map(toItem)}
+	filters={filterLinks}
+	filtersLabel={copy.filtersLabel}
+	emptyText={copy.emptyText}
+	headingLevel={headingLevel ?? 2}
+/>

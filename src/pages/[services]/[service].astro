@@ -1,0 +1,121 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import HeroHeadlineSection from "@/components/sections/HeroHeadlineSection.astro";
+import Section from "@/components/sections/Section.astro";
+import Container from "@/components/layout/Container.astro";
+import SectionRenderer from "@/components/sections/SectionRenderer.astro";
+import NeighbourLinks from "@/components/elements/NeighbourLinks.astro";
+import { routeConfig } from "@/config/route";
+import { genericCopy } from "@/lib/copy";
+import type { PageSection } from "@/lib/section-schema";
+import {
+	getServices,
+	serviceBookingHref,
+	serviceHref,
+	servicesPath,
+	type Service,
+} from "@/lib/services";
+
+// One page per file in src/content/services. A fixed frame: the header (the label large, the
+// title in handwriting, the feeling and a booking button), then the file's Markdown text, then
+// the file's own sections in its own order, as on any page. At the foot, links to the level
+// before and after it.
+export const getStaticPaths = (async () => {
+	const services = await getServices();
+	return services.map((service, index) => ({
+		params: { services: routeConfig.paths.services, service: service.id },
+		props: {
+			service,
+			previous: services[index - 1],
+			next: services[index + 1],
+		},
+	}));
+}) satisfies GetStaticPaths;
+
+interface Props {
+	service: Service;
+	previous?: Service;
+	next?: Service;
+}
+
+const { service, previous, next } = Astro.props;
+const { title, label, summary, feeling, photo, sections, metaTitle } =
+	service.data;
+const copy = genericCopy.services;
+const { Content } = await render(service);
+const hasBody = Boolean(service.body?.trim());
+const bookingHref = serviceBookingHref(service);
+
+// A booking button in a section (site: reserve) carries this service as the form's topic,
+// so the form opens with it chosen. Only a section's action and actions are touched.
+const toTopic = <T extends { label: string; site?: string }>(action: T) =>
+	action.site === "reserve" && bookingHref
+		? { label: action.label, href: bookingHref }
+		: action;
+const pageSections = sections.map((section) => ({
+	...section,
+	...("action" in section && section.action
+		? { action: toTopic(section.action) }
+		: {}),
+	...("actions" in section && Array.isArray(section.actions)
+		? { actions: section.actions.map(toTopic) }
+		: {}),
+})) as PageSection[];
+
+const neighbour = (item: Service | undefined, direction: string) =>
+	item && {
+		direction,
+		title: item.data.label
+			? `${item.data.label}, ${item.data.title}`
+			: item.data.title,
+		href: serviceHref(item),
+	};
+const focusRing =
+	"focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
+---
+
+<Layout title={metaTitle ?? title} description={summary}>
+	<!-- With a label, the label is the headline and the title the handwritten line under it;
+	     screen readers hear both as one heading. Without one, the title is the headline. -->
+	<HeroHeadlineSection
+		heading={label ?? title}
+		accessibleHeading={label ? `${label}: ${title}` : undefined}
+		handwriting={label ? title : undefined}
+		text={feeling}
+		actions={bookingHref ? [{ label: copy.bookLabel, href: bookingHref }] : []}
+		photo={photo}
+		size="compact"
+		headingLevel={1}
+	>
+		<a
+			href={servicesPath()}
+			slot="above"
+			class:list={["text-link inline-flex gap-1.5 self-start", focusRing]}
+		>
+			<span aria-hidden="true">←</span>
+			{copy.backLabel}
+		</a>
+	</HeroHeadlineSection>
+
+	{
+		hasBody && (
+			<Section>
+				<Container columns={1}>
+					<div class="prose max-w-prose">
+						<Content />
+					</div>
+				</Container>
+			</Section>
+		)
+	}
+
+	<SectionRenderer sections={pageSections} Content={Content} hasH1 />
+
+	<NeighbourLinks
+		label={copy.stepsLabel}
+		previous={neighbour(previous, copy.previousLabel)}
+		next={neighbour(next, copy.nextLabel)}
+	/>
+</Layout>

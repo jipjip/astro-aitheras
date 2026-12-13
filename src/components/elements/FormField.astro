@@ -1,0 +1,27 @@
+---
+import { genericCopy } from "@/lib/copy";
+import type { FormFieldProps } from "@/models/form-field";
+
+type Props = FormFieldProps;
+
+const { label, required = false } = Astro.props;
+---
+
+<label
+	class="form-field"
+	data-invalid-message={genericCopy.form.invalidFieldMessage}
+>
+	<span class="form-input-wrap">
+		<span class="form-label">
+			{label}
+			{
+				required && (
+					<span class="form-required" data-required>
+						{genericCopy.form.requiredLabel}
+					</span>
+				)
+			}
+		</span>
+		<slot />
+	</span>
+</label>

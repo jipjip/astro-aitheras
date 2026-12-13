@@ -1,0 +1,160 @@
+---
+import NewTabNote from "@/components/ui/NewTabNote.astro";
+import { externalAttrs } from "@/lib/external-link";
+import { isCurrentNavLink } from "@/lib/is-current-nav-link";
+import type { FooterSignoffProps } from "@/models/footer-signoff";
+
+type Props = FooterSignoffProps;
+
+const {
+	signoff,
+	signoffLang,
+	handwriting,
+	name,
+	tagline,
+	contact = [],
+	address,
+	nav,
+	social = [],
+	legal = [],
+	notes = [],
+	tone = "overlay",
+	labels,
+} = Astro.props;
+
+const year = new Date().getFullYear();
+const pathname = Astro.url.pathname;
+const toneClasses = {
+	overlay: {
+		footer: "bg-overlay text-on-overlay",
+		quiet: "text-overlay-accent",
+		line: "border-on-overlay/20",
+		ring: "focus-visible:outline-on-overlay",
+	},
+	page: {
+		footer: "bg-background text-foreground",
+		quiet: "text-muted",
+		line: "border-border",
+		ring: "focus-visible:outline-primary",
+	},
+}[tone];
+const linkClass = [
+	"underline decoration-transparent decoration-1 underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4",
+	toneClasses.ring,
+];
+---
+
+<!--
+	The sign-off large on the left, the name and contact details on the right at the bottom from
+	lg, then one row of links under a line: the pages, and pushed to the right the social links,
+	the legal pages and the copyright line. Phones stack it all.
+-->
+<footer
+	class:list={[
+		"footer-signoff px-4 pt-16 pb-10 md:px-8 lg:pt-20",
+		toneClasses.footer,
+	]}
+>
+	<div class="mx-auto grid w-full max-w-wide gap-14">
+		<div
+			class="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-end lg:gap-16"
+		>
+			<div class="flex flex-col gap-2">
+				<p
+					lang={signoffLang}
+					class="footer-signoff-words font-display text-6xl leading-[0.92] font-extrabold tracking-tight md:text-8xl lg:text-[7.5rem]"
+				>
+					{signoff}
+				</p>
+				{
+					handwriting && (
+						<p
+							class:list={[
+								"origin-left -rotate-2 pl-1 font-hand text-2xl lg:text-3xl",
+								toneClasses.quiet,
+							]}
+						>
+							{handwriting}
+						</p>
+					)
+				}
+			</div>
+			<address class="flex flex-col gap-2 text-lg not-italic">
+				<a href="/" class:list={["font-display font-extrabold", linkClass]}>
+					{name}
+				</a>
+				{tagline && <p>{tagline}</p>}
+				{
+					contact.map((link) => (
+						<a href={link.href} class:list={["self-start", linkClass]}>
+							{link.label}
+						</a>
+					))
+				}
+				{address && <p>{address}</p>}
+			</address>
+		</div>
+
+		<nav
+			aria-label={labels.nav}
+			class:list={[
+				"flex flex-col gap-x-8 gap-y-3 border-t pt-7 font-display sm:flex-row sm:flex-wrap",
+				toneClasses.line,
+			]}
+		>
+			<ul class="flex flex-wrap gap-x-8 gap-y-3">
+				{
+					nav.map((link) => (
+						<li>
+							<a
+								href={link.href}
+								aria-current={
+									isCurrentNavLink(link.href, pathname) ? "page" : undefined
+								}
+								class:list={[
+									linkClass,
+									"aria-[current=page]:decoration-current",
+								]}
+							>
+								{link.label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+			<ul
+				class:list={[
+					"flex flex-wrap gap-x-8 gap-y-3 sm:ml-auto",
+					toneClasses.quiet,
+				]}
+			>
+				{
+					[...social, ...legal].map((link) => (
+						<li>
+							<a
+								href={link.href}
+								{...externalAttrs(link.href)}
+								class:list={linkClass}
+							>
+								{link.label}
+								<NewTabNote href={link.href} />
+							</a>
+						</li>
+					))
+				}
+				<li>&copy; {year} {name}</li>
+			</ul>
+		</nav>
+		{
+			notes.length > 0 && (
+				<div
+					class:list={["-mt-8 flex flex-col gap-1 text-sm", toneClasses.quiet]}
+				>
+					{notes.map((line) => (
+						<p>{line}</p>
+					))}
+				</div>
+			)
+		}
+	</div>
+</footer>

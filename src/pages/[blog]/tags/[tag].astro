@@ -1,0 +1,31 @@
+---
+import type { GetStaticPaths } from "astro";
+import Layout from "@/layouts/Layout.astro";
+import PostsEntry from "@/components/sections/PostsEntry.astro";
+import { routeConfig } from "@/config/route";
+import { genericCopy } from "@/lib/copy";
+import { fillIn } from "@/lib/fill-in";
+import { allTags, getPosts, tagSlug } from "@/lib/blog";
+
+// One page per topic: the posts with that tag, under the same topic links as the list of posts.
+export const getStaticPaths = (async () => {
+	const tags = allTags(await getPosts());
+	return tags.map((tag) => ({
+		params: { blog: routeConfig.paths.blog, tag: tagSlug(tag) },
+		props: { tag },
+	}));
+}) satisfies GetStaticPaths;
+
+const { tag } = Astro.props;
+const heading = fillIn(genericCopy.blog.tagTitle, { tag });
+---
+
+<Layout title={heading}>
+	<PostsEntry
+		type="posts"
+		heading={heading}
+		filters
+		tag={tag}
+		headingLevel={1}
+	/>
+</Layout>

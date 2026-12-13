@@ -1,0 +1,16 @@
+---
+import { Picture } from "astro:assets";
+import type { PhotoProps } from "@/models/photo";
+
+type Props = PhotoProps;
+
+// AVIF with a WebP fallback. Quality is set in astro.config.mjs. The <picture> uses
+// display: contents, so classes style the photo as if it were a plain <img>.
+---
+
+<Picture
+	formats={["avif"]}
+	fallbackFormat="webp"
+	pictureAttributes={{ class: "contents" }}
+	{...Astro.props}
+/>

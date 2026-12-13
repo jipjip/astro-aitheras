@@ -1,0 +1,84 @@
+---
+import Heading from "@/components/ui/Heading.astro";
+import Kicker from "@/components/elements/Kicker.astro";
+import type { ConversationProps } from "@/models/conversation";
+
+type Props = Omit<ConversationProps, "type">;
+
+const {
+	heading,
+	text,
+	lang,
+	lines,
+	tone = "overlay",
+	inset = false,
+	kicker,
+	headingLevel = 2,
+	id,
+	itemStyle,
+} = Astro.props;
+
+const toneClasses = {
+	overlay: { band: "bg-overlay text-on-overlay", quiet: "text-overlay-accent" },
+	page: { band: "bg-background text-foreground", quiet: "text-muted" },
+}[tone];
+---
+
+<!--
+	The heading and the scene on the left (a third), the lines on the right from lg; one column
+	below that. The lines are an ordered list named by the heading: each speaker's name, the line
+	in its own language, and under it the translation. With inset the band stands in from the page
+	edges from md and has the page colour above and below it, so it reads as a block on the page.
+-->
+<section
+	id={id}
+	class:list={[
+		"conversation bg-background px-4 md:px-8",
+		inset && "py-12 md:px-6 md:py-16",
+	]}
+>
+	<div
+		class:list={[
+			"conversation-band",
+			toneClasses.band,
+			inset
+				? "-mx-4 px-4 py-14 md:mx-0 md:rounded-card md:px-8 md:py-16"
+				: "-mx-4 px-4 py-14 md:-mx-8 md:px-8 md:py-16",
+		]}
+	>
+		<div
+			class="mx-auto grid w-full max-w-wide gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16"
+		>
+			<div class="flex flex-col gap-4">
+				<Heading level={headingLevel} looksLike={2}>{heading}</Heading>
+				<Kicker text={kicker} />
+				{text && <p class:list={["text-lg", toneClasses.quiet]}>{text}</p>}
+			</div>
+			<ol aria-label={heading} class="flex flex-col gap-6 lg:pt-2">
+				{
+					lines.map((line, index) => (
+						<li
+							data-reveal
+							style={itemStyle?.(index)}
+							class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 transition delay-(--reveal-delay) duration-700 ease-out sm:grid-cols-[5rem_minmax(0,1fr)]"
+						>
+							<span class="conversation-speaker pt-1 font-display text-base font-extrabold">
+								{line.speaker}
+							</span>
+							<div class="flex flex-col gap-1">
+								<p lang={line.lang ?? lang} class="text-xl lg:text-2xl">
+									{line.text}
+								</p>
+								{line.translation && (
+									<p class:list={["text-base italic", toneClasses.quiet]}>
+										{line.translation}
+									</p>
+								)}
+							</div>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</div>
+</section>

@@ -1,0 +1,70 @@
+---
+import { siteConfig } from "@/config/site";
+import { genericCopy } from "@/lib/copy";
+import { formatTime } from "@/lib/format-time";
+import { closedDays, dayName, isAllDay, monthName, rows } from "@/lib/hours";
+import type { HoursRow, HoursService } from "@/models/hours";
+import type { OpeningHoursProps } from "@/models/opening-hours";
+
+type Props = OpeningHoursProps;
+
+const { hours, class: className } = Astro.props;
+const { locale, hourCycle } = siteConfig;
+// The hour cycle travels as a Unicode locale extension, e.g. en-u-hc-h23.
+const timeLocale = hourCycle ? `${locale}-u-hc-${hourCycle}` : locale;
+
+function days(row: HoursRow): string {
+	return row.from === row.to
+		? dayName(row.from, locale)
+		: `${dayName(row.from, locale)} ${genericCopy.hoursSeparator} ${dayName(row.to, locale)}`;
+}
+
+function times(row: HoursRow): string {
+	if (isAllDay(row.opens, row.closes)) return genericCopy.hours24Label;
+	return `${formatTime(row.opens, timeLocale)} ${genericCopy.hoursSeparator} ${formatTime(row.closes, timeLocale)}`;
+}
+
+function period(service: HoursService): string | undefined {
+	if (!service.months) return undefined;
+	const [from, to] = service.months.map((month) => monthName(month, locale));
+	return from === to ? from : `${from} ${genericCopy.hoursSeparator} ${to}`;
+}
+
+const closed = closedDays(hours);
+---
+
+{
+	/* Each schedule is a description list of days and times. The day column fits the longest
+	day name, so the times line up in any language. Closed days are listed once at the end. */
+}
+<div class:list={["flex flex-col gap-4", className]}>
+	{
+		hours.map((service) => (
+			<div class="flex flex-col gap-1">
+				{service.name && <p class="font-semibold">{service.name}</p>}
+				{service.months && <p class="text-note">{period(service)}</p>}
+				<dl class="grid grid-cols-[max-content_auto] gap-x-6 gap-y-1">
+					{rows(service).map((row) => (
+						<Fragment>
+							<dt>{days(row)}</dt>
+							<dd class="tabular-nums">{times(row)}</dd>
+						</Fragment>
+					))}
+				</dl>
+				{service.note && <p class="text-note">{service.note}</p>}
+			</div>
+		))
+	}
+	{
+		closed.length > 0 && (
+			<dl class="grid grid-cols-[max-content_auto] gap-x-6 gap-y-1">
+				{closed.map((day) => (
+					<Fragment>
+						<dt>{dayName(day, locale)}</dt>
+						<dd>{genericCopy.hoursClosedLabel}</dd>
+					</Fragment>
+				))}
+			</dl>
+		)
+	}
+</div>

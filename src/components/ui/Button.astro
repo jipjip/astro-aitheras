@@ -1,0 +1,64 @@
+---
+import NewTabNote from "@/components/ui/NewTabNote.astro";
+import { externalAttrs } from "@/lib/external-link";
+import type { ButtonProps } from "@/models/button";
+
+type Props = ButtonProps;
+
+// The corner comes from the card radius token; the type of the label from the theme's
+// .button-label class (see tokens.md), so each theme sets it in its own type.
+// The hover comes from the theme's CSS (.button-label.rounded-card, for example in global.css);
+// data-variant tells it the variant.
+
+const {
+	href,
+	type = "button",
+	variant = "primary",
+	size = "md",
+	disabled = false,
+	class: className,
+} = Astro.props;
+
+const variantClasses = {
+	primary: "bg-primary text-background border-2 border-primary",
+	ghost: "bg-transparent text-foreground border-2 border-foreground",
+};
+
+const sizeClasses = {
+	md: "px-5 py-3",
+	sm: "px-4.5 py-2 text-[0.9375rem]",
+};
+
+// inline-flex lines up an icon in the slot with the label.
+const base =
+	"button-label inline-flex items-center justify-center gap-2 rounded-card text-center";
+---
+
+{
+	href ? (
+		<a
+			href={href}
+			{...externalAttrs(href)}
+			data-variant={variant}
+			class:list={[base, sizeClasses[size], variantClasses[variant], className]}
+		>
+			<slot />
+			<NewTabNote href={href} />
+		</a>
+	) : (
+		<button
+			type={type}
+			disabled={disabled}
+			data-variant={variant}
+			class:list={[
+				base,
+				sizeClasses[size],
+				"disabled:cursor-not-allowed disabled:opacity-50",
+				variantClasses[variant],
+				className,
+			]}
+		>
+			<slot />
+		</button>
+	)
+}

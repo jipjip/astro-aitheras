@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getEntry, render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import SectionRenderer from "@/components/sections/SectionRenderer.astro";
+import { routeConfig } from "@/config/route";
+
+// The list of posts, at the path set in routeConfig.paths.blog. Its sections come from
+// src/content/pages/blog.md; a posts section lists them.
+export const getStaticPaths = (async () => {
+	const page = await getEntry("pages", "blog");
+	if (!page) return [];
+	return [{ params: { blog: routeConfig.paths.blog }, props: { page } }];
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const { title, metaTitle, metaDescription, noindex, sections } = page.data;
+const { Content } = await render(page);
+---
+
+<Layout
+	title={metaTitle ?? title}
+	description={metaDescription}
+	noindex={noindex}
+>
+	<SectionRenderer sections={sections} Content={Content} />
+</Layout>
